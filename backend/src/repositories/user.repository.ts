@@ -1,5 +1,6 @@
-import { Role } from '@prisma/client';
+import { Prisma, Role } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { ConflictError } from '../utils/errors';
 
 export interface PublicUser {
   id: string;
@@ -24,18 +25,39 @@ const publicUserSelect = {
 } as const;
 
 /**
+ * Finds a public user summary by unique email address.
+ */
+export async function findUserByEmail(email: string): Promise<PublicUser | null> {
+  return prisma.user.findUnique({
+    where: { email },
+    select: publicUserSelect,
+  });
+}
+
+/**
  * Persists a new standard USER account and returns only safe public user fields.
  */
 export async function createStandardUser(
   input: CreateUserInput
 ): Promise<PublicUser> {
-  return prisma.user.create({
-    data: {
-      name: input.name,
-      email: input.email,
-      passwordHash: input.passwordHash,
-      role: 'USER',
-    },
-    select: publicUserSelect,
-  });
+  try {
+    return await prisma.user.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        passwordHash: input.passwordHash,
+        role: 'USER',
+      },
+      select: publicUserSelect,
+    });
+  } catch (error) {
+    // Handle SQLite unique constraint race conditions cleanly as 409 Conflict.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictError('Email is already registered');
+    }
+    throw error;
+  }
 }

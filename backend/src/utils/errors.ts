@@ -1,0 +1,21 @@
+/**
+ * Base operational error carrying an HTTP status code for API error responses.
+ */
+export class AppError extends Error {
+  public readonly statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.name = new.target.name;
+    this.statusCode = statusCode;
+  }
+}
+
+/**
+ * Error thrown when an operation conflicts with existing persisted state (HTTP 409).
+ */
+export class ConflictError extends AppError {
+  constructor(message: string) {
+    super(409, message);
+  }
+}

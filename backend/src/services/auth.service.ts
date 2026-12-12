@@ -1,4 +1,9 @@
-import { createStandardUser, PublicUser } from '../repositories/user.repository';
+import {
+  createStandardUser,
+  findUserByEmail,
+  PublicUser,
+} from '../repositories/user.repository';
+import { ConflictError } from '../utils/errors';
 import { hashPassword } from '../utils/password';
 
 export interface RegisterUserInput {
@@ -8,11 +13,16 @@ export interface RegisterUserInput {
 }
 
 /**
- * Registers a new standard user by hashing their password before persistence.
+ * Registers a new standard user by checking uniqueness and hashing their password.
  */
 export async function registerUser(
   input: RegisterUserInput
 ): Promise<PublicUser> {
+  const existingUser = await findUserByEmail(input.email);
+  if (existingUser) {
+    throw new ConflictError('Email is already registered');
+  }
+
   const passwordHash = await hashPassword(input.password);
 
   return createStandardUser({
