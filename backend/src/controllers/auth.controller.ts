@@ -1,11 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { registerUser } from '../services/auth.service';
-
-interface RegisterRequestBody {
-  name: string;
-  email: string;
-  password: string;
-}
+import { registerSchema } from '../validators/auth.validator';
 
 /**
  * Handles HTTP user registration requests and delegates business logic to auth.service.
@@ -16,8 +11,8 @@ export async function registerController(
   next: NextFunction
 ): Promise<void> {
   try {
-    const { name, email, password } = req.body as RegisterRequestBody;
-    const user = await registerUser({ name, email, password });
+    const input = registerSchema.parse(req.body);
+    const user = await registerUser(input);
 
     res.status(201).json({ user });
   } catch (error) {
