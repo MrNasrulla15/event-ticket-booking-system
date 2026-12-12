@@ -133,4 +133,51 @@ describe('POST /api/auth/register', () => {
       expect(userCount).toBe(0);
     }
   );
+
+  it('ignores client-supplied role and always assigns standard USER role', async () => {
+    const app = createApp();
+
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Privilege Test',
+        email: 'privilege@example.com',
+        password: 'StrongPassword123!',
+        role: 'ADMIN',
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.user.role).toBe('USER');
+
+    const persistedUser = await prisma.user.findUnique({
+      where: { email: 'privilege@example.com' },
+    });
+    expect(persistedUser?.role).toBe('USER');
+  });
+
+  it('treats mixed-case and whitespace-padded duplicate emails as 409 Conflict', async () => {
+    const app = createApp();
+
+    const firstResponse = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Alice Johnson',
+        email: 'alice@example.com',
+        password: 'StrongPassword123!',
+      });
+    expect(firstResponse.status).toBe(201);
+
+    const duplicateResponse = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Alice Uppercase',
+        email: '  ALICE@Example.COM  ',
+        password: 'AnotherPassword123!',
+      });
+
+    expect(duplicateResponse.status).toBe(409);
+
+    const userCount = await prisma.user.count();
+    expect(userCount).toBe(1);
+  });
 });
