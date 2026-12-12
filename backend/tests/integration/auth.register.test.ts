@@ -54,4 +54,34 @@ describe('POST /api/auth/register', () => {
     );
     expect(isValidHash).toBe(true);
   });
+
+  it('rejects duplicate email registration with 409 Conflict and leaves only one user in SQLite', async () => {
+    const app = createApp();
+    const firstUser = {
+      name: 'Alice Johnson',
+      email: 'alice@example.com',
+      password: 'StrongPassword123!',
+    };
+
+    const firstResponse = await request(app)
+      .post('/api/auth/register')
+      .send(firstUser);
+    expect(firstResponse.status).toBe(201);
+
+    const duplicateResponse = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Another Alice',
+        email: 'alice@example.com',
+        password: 'AnotherPassword123!',
+      });
+
+    expect(duplicateResponse.status).toBe(409);
+    expect(duplicateResponse.body.message).toMatch(/already/i);
+
+    const userCount = await prisma.user.count({
+      where: { email: 'alice@example.com' },
+    });
+    expect(userCount).toBe(1);
+  });
 });
