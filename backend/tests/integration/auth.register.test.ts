@@ -84,4 +84,53 @@ describe('POST /api/auth/register', () => {
     });
     expect(userCount).toBe(1);
   });
+
+  it.each([
+    {
+      label: 'empty name',
+      payload: {
+        name: '   ',
+        email: 'alice@example.com',
+        password: 'StrongPassword123!',
+      },
+    },
+    {
+      label: 'invalid email format',
+      payload: {
+        name: 'Alice Johnson',
+        email: 'not-an-email',
+        password: 'StrongPassword123!',
+      },
+    },
+    {
+      label: 'password shorter than 8 characters',
+      payload: {
+        name: 'Alice Johnson',
+        email: 'alice@example.com',
+        password: 'short',
+      },
+    },
+    {
+      label: 'missing password',
+      payload: {
+        name: 'Alice Johnson',
+        email: 'alice@example.com',
+      },
+    },
+  ])(
+    'rejects invalid input ($label) with 400 Bad Request and persists no user',
+    async ({ payload }) => {
+      const app = createApp();
+
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send(payload);
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBeTruthy();
+
+      const userCount = await prisma.user.count();
+      expect(userCount).toBe(0);
+    }
+  );
 });
