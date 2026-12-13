@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
 import { PasswordInput } from '../components/PasswordInput';
@@ -15,6 +15,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
 
   if (!authLoading && user) {
     return <Navigate to="/" replace />;
@@ -22,6 +23,7 @@ export function RegisterPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitLockRef.current) return;
     setErrorMessage(null);
 
     const trimmedName = name.trim();
@@ -40,6 +42,7 @@ export function RegisterPage() {
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
     try {
       await register({ name: trimmedName, email: trimmedEmail, password });
@@ -54,6 +57,7 @@ export function RegisterPage() {
           : 'Unable to register. Please try again.'
       );
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   }
