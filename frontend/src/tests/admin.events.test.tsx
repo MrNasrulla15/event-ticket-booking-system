@@ -323,4 +323,65 @@ describe('Admin Event Management Dashboard', () => {
       screen.queryByRole('heading', { name: /admin event management/i })
     ).not.toBeInTheDocument();
   });
+
+  it('sends null for cleared optional description and imageUrl when updating an event', async () => {
+    const user = userEvent.setup();
+    const editableEvent = {
+      ...existingEvents[0],
+      description: 'Live tour.',
+      imageUrl: 'https://example.com/poster.jpg',
+    };
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        const method = init?.method ?? 'GET';
+
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ user: adminUser });
+        }
+        if (url.endsWith('/api/events') && method === 'GET') {
+          return jsonResponse({ events: [editableEvent] });
+        }
+        if (url.endsWith('/api/events/evt-1') && method === 'PUT') {
+          return jsonResponse({
+            event: {
+              ...editableEvent,
+              description: null,
+              imageUrl: null,
+            },
+          });
+        }
+        return jsonResponse({ message: 'Unexpected request' }, 404);
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const row = (await screen.findByText('Midnight Echoes Live')).closest(
+      'tr'
+    ) as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: /^edit$/i }));
+
+    await user.clear(screen.getByLabelText(/description/i));
+    await user.clear(screen.getByLabelText(/image url/i));
+    await user.click(screen.getByRole('button', { name: /update event/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/updated/i);
+    });
+
+    const putCall = fetchMock.mock.calls.find(
+      ([url, init]) =>
+        String(url).endsWith('/api/events/evt-1') && init?.method === 'PUT'
+    );
+    expect(putCall).toBeDefined();
+    const payload = JSON.parse(String(putCall![1]?.body));
+    expect(payload.description).toBeNull();
+    expect(payload.imageUrl).toBeNull();
+  });
 });
