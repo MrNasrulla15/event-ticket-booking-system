@@ -260,7 +260,32 @@
     "requirement": "Book Tickets (Atomic Seat Decrement & Server Total Paise)",
     "expectedBehavior": "POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book books tickets atomically, computes integer paise total server-side, decrements seats, and stores CONFIRMED booking"
+      },
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book rejects invalid ticket count ('zero tickets') with 400 Bad Request and leaves seats unchanged"
+      },
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book rejects invalid ticket count ('negative tickets') with 400 Bad Request and leaves seats unchanged"
+      },
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book rejects invalid ticket count ('fractional tickets') with 400 Bad Request and leaves seats unchanged"
+      },
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book rejects invalid ticket count ('missing tickets') with 400 Bad Request and leaves seats unchanged"
+      },
+      {
+        "file": "backend/tests/integration/bookings.book.test.ts",
+        "fullName": "POST /api/events/:id/book rejects insufficient seats (409), nonexistent event (404), started event (409), and unauthenticated requests (401)"
+      }
+    ]
   },
   {
     "id": "BKG-02",
