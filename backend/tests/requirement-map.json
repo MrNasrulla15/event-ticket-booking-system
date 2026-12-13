@@ -240,7 +240,20 @@
     "requirement": "Delete Eligible Event (Block If Booking History Exists)",
     "expectedBehavior": "DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists.",
     "priority": "P1",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/events.delete.test.ts",
+        "fullName": "DELETE /api/events/:id allows ADMIN to delete an event with zero booking history"
+      },
+      {
+        "file": "backend/tests/integration/events.delete.test.ts",
+        "fullName": "DELETE /api/events/:id rejects deleting an event that has booking history with 409 Conflict"
+      },
+      {
+        "file": "backend/tests/integration/events.delete.test.ts",
+        "fullName": "DELETE /api/events/:id forbids standard USER with 403 and returns 404 for nonexistent events"
+      }
+    ]
   },
   {
     "id": "BKG-01",

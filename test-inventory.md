@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T10:14:03.935Z`
-- **Vitest Exit Code:** `0`
+- **Generated At (UTC):** `2026-12-13T10:18:22.701Z`
+- **Vitest Exit Code:** `1`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -10,12 +10,12 @@
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
 | Covered & Passing | 12 |
-| Failing / Partial Failing Requirements | 0 |
+| Failing / Partial Failing Requirements | 1 |
 | Unverified / Partial Unverified Requirements | 0 |
-| Missing Coverage | 5 |
-| Executed Test Cases (Vitest) | 35 |
+| Missing Coverage | 4 |
+| Executed Test Cases (Vitest) | 38 |
 | Passed Tests | 35 |
-| Failed Tests | 0 |
+| Failed Tests | 3 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -35,7 +35,7 @@
 | EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 8 | 8 | 0 | 0 | No |
 | EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Covered & Passing | 5 | 5 | 0 | 0 | No |
-| EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
+| EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Failing | 3 | 0 | 3 | 0 | No |
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-03 | P0 | User Booking History & Historical Price Preservation | GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
@@ -186,15 +186,20 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### EVT-04 — Delete Eligible Event (Block If Booking History Exists) (P1 · Missing Coverage)
+### EVT-04 — Delete Eligible Event (Block If Booking History Exists) (P1 · Failing)
 
 - **Expected Behavior:** DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists.
-- **Mapped Test Cases (0):**
-  - _None — Missing Coverage_
+- **Mapped Test Cases (3):**
+  - `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id allows ADMIN to delete an event with zero booking history`
+  - `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id rejects deleting an event that has booking history with 409 Conflict`
+  - `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id forbids standard USER with 403 and returns 404 for nonexistent events`
 - **Passed Tests (0):** None
-- **Failed Tests (0):** None
+- **Failed Tests (3):** `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id allows ADMIN to delete an event with zero booking history`; `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id rejects deleting an event that has booking history with 409 Conflict`; `backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id forbids standard USER with 403 and returns 404 for nonexistent events`
+  - Failure detail (`backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id allows ADMIN to delete an event with zero booking history`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
+  - Failure detail (`backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id rejects deleting an event that has booking history with 409 Conflict`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
+  - Failure detail (`backend/tests/integration/events.delete.test.ts` -> `DELETE /api/events/:id forbids standard USER with 403 and returns 404 for nonexistent events`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
 - **Unverified Tests (0):** None
-- **Missing Coverage:** Yes — no mapped test cases yet
+- **Missing Coverage:** No
 
 ### BKG-01 — Book Tickets (Atomic Seat Decrement & Server Total Paise) (P0 · Missing Coverage)
 
