@@ -197,4 +197,50 @@ describe('POST /api/events', () => {
       expect(await prisma.event.count()).toBe(0);
     }
   );
+
+  it('rejects non-HTTP(S) imageUrl schemes such as javascript: and data: with 400 Bad Request', async () => {
+    const app = createApp();
+    const adminAgent = await createAuthenticatedAgent(
+      app,
+      prisma,
+      'ADMIN',
+      'admin@example.com'
+    );
+    const futureDate = new Date(
+      Date.now() + 7 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    const basePayload = {
+      eventCode: 'EVT-URL-01',
+      name: 'URL Scheme Check',
+      venue: 'Test Venue',
+      category: 'concert',
+      dateTime: futureDate,
+      ticketPricePaise: 10000,
+      totalSeats: 20,
+    };
+
+    const jsRes = await adminAgent.post('/api/events').send({
+      ...basePayload,
+      imageUrl: 'javascript:alert(1)',
+    });
+    expect(jsRes.status).toBe(400);
+    expect(jsRes.body.message).toMatch(/image url|http/i);
+
+    const dataRes = await adminAgent.post('/api/events').send({
+      ...basePayload,
+      eventCode: 'EVT-URL-02',
+      imageUrl: 'data:text/html,<script>alert(1)</script>',
+    });
+    expect(dataRes.status).toBe(400);
+    expect(dataRes.body.message).toMatch(/image url|http/i);
+    expect(await prisma.event.count()).toBe(0);
+
+    const httpsRes = await adminAgent.post('/api/events').send({
+      ...basePayload,
+      eventCode: 'EVT-URL-03',
+      imageUrl: 'https://example.com/poster.jpg',
+    });
+    expect(httpsRes.status).toBe(201);
+  });
 });
