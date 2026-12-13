@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
@@ -183,5 +183,127 @@ describe('Frontend Authentication & Session Flows', () => {
     );
     expect(logoutCall).toBeDefined();
     expect(logoutCall![1]?.credentials).toBe('include');
+  });
+
+  it('prevents duplicate API requests when register or login forms submit twice before re-render', async () => {
+    const user = userEvent.setup();
+    let resolveRegister!: (res: Response) => void;
+    const pendingRegister = new Promise<Response>((resolve) => {
+      resolveRegister = resolve;
+    });
+
+    const registerFetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ message: 'Authentication required' }, 401);
+        }
+        if (url.endsWith('/api/auth/register') && init?.method === 'POST') {
+          return pendingRegister;
+        }
+        return jsonResponse({ message: 'Not found' }, 404);
+      });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/register']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const nameInput = await screen.findByLabelText(/full name/i);
+    await user.type(nameInput, 'Bob Smith');
+    await user.type(screen.getByLabelText(/email address/i), 'bob@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPassword123!');
+
+    const registerForm = screen
+      .getByRole('button', { name: /create account/i })
+      .closest('form') as HTMLFormElement;
+
+    act(() => {
+      fireEvent.submit(registerForm);
+      fireEvent.submit(registerForm);
+    });
+
+    const registerCalls = registerFetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith('/api/auth/register')
+    );
+    expect(registerCalls).toHaveLength(1);
+
+    resolveRegister(
+      jsonResponse(
+        {
+          user: {
+            id: 'user-2',
+            name: 'Bob Smith',
+            email: 'bob@example.com',
+            role: 'USER',
+            createdAt: new Date().toISOString(),
+          },
+        },
+        201
+      )
+    );
+    expect(await screen.findByText(/account created/i)).toBeInTheDocument();
+    unmount();
+
+    vi.restoreAllMocks();
+    let resolveLogin!: (res: Response) => void;
+    const pendingLogin = new Promise<Response>((resolve) => {
+      resolveLogin = resolve;
+    });
+
+    const loginFetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ message: 'Authentication required' }, 401);
+        }
+        if (url.endsWith('/api/auth/login') && init?.method === 'POST') {
+          return pendingLogin;
+        }
+        if (url.endsWith('/api/events')) {
+          return jsonResponse({ events: [] });
+        }
+        return jsonResponse({ message: 'Not found' }, 404);
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const loginEmail = await screen.findByLabelText(/email address/i);
+    await user.type(loginEmail, 'alice@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPassword123!');
+
+    const loginForm = screen
+      .getByRole('button', { name: /sign in/i })
+      .closest('form') as HTMLFormElement;
+
+    act(() => {
+      fireEvent.submit(loginForm);
+      fireEvent.submit(loginForm);
+    });
+
+    const loginCalls = loginFetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith('/api/auth/login')
+    );
+    expect(loginCalls).toHaveLength(1);
+
+    resolveLogin(
+      jsonResponse({
+        user: {
+          id: 'user-1',
+          name: 'Alice Johnson',
+          email: 'alice@example.com',
+          role: 'USER',
+          createdAt: new Date().toISOString(),
+        },
+      })
+    );
+    expect(await screen.findByText(/alice johnson/i)).toBeInTheDocument();
   });
 });
