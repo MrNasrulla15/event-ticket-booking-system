@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
@@ -270,5 +270,85 @@ describe('Event Details, Ticket Booking & My Bookings Workflows', () => {
     );
     expect(cancelCall).toBeDefined();
     expect(cancelCall![1]?.credentials).toBe('include');
+  });
+
+  it('prevents duplicate bookings on rapid or repeated Confirm Booking clicks until booking more', async () => {
+    const user = userEvent.setup();
+    let resolveBook!: (res: Response) => void;
+    const pendingBookPromise = new Promise<Response>((resolve) => {
+      resolveBook = resolve;
+    });
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ user: STANDARD_USER });
+        }
+        if (url.endsWith('/api/events/evt-1')) {
+          return jsonResponse({ event: UPCOMING_EVENT });
+        }
+        if (url.endsWith('/api/events/evt-1/book') && init?.method === 'POST') {
+          return pendingBookPromise;
+        }
+        return jsonResponse({ message: 'Not found' }, 404);
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/events/evt-1']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Midnight Echoes Live Concert' })
+    ).toBeInTheDocument();
+
+    const confirmButton = screen.getByRole('button', { name: /confirm booking/i });
+
+    // Rapid double/triple click in the same tick before React re-renders disabled state
+    fireEvent.click(confirmButton);
+    fireEvent.click(confirmButton);
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      const bookCalls = fetchMock.mock.calls.filter(([url]) =>
+        String(url).endsWith('/api/events/evt-1/book')
+      );
+      expect(bookCalls).toHaveLength(1);
+    });
+
+    resolveBook(
+      jsonResponse(
+        {
+          booking: {
+            id: 'bk-once-1',
+            userId: STANDARD_USER.id,
+            eventId: UPCOMING_EVENT.id,
+            tickets: 1,
+            unitPricePaise: 149900,
+            totalPricePaise: 149900,
+            bookingTime: new Date().toISOString(),
+            status: 'CONFIRMED',
+          },
+        },
+        201
+      )
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/bk-once-1/i);
+    expect(
+      screen.queryByRole('button', { name: /confirm booking/i })
+    ).not.toBeInTheDocument();
+
+    const bookMoreButton = screen.getByRole('button', {
+      name: /book more tickets/i,
+    });
+    await user.click(bookMoreButton);
+
+    expect(
+      screen.getByRole('button', { name: /confirm booking/i })
+    ).toBeInTheDocument();
   });
 });
