@@ -1,0 +1,30 @@
+import { NextFunction, Request, Response } from 'express';
+import { bookTickets } from '../services/booking.service';
+import { UnauthorizedError } from '../utils/errors';
+import { bookTicketsSchema } from '../validators/booking.validator';
+
+/**
+ * Handles POST /api/events/:id/book requests from authenticated users.
+ */
+export async function bookTicketsController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required');
+    }
+
+    const { tickets } = bookTicketsSchema.parse(req.body);
+    const booking = await bookTickets({
+      userId: req.user.id,
+      eventId: req.params.id,
+      tickets,
+    });
+
+    res.status(201).json({ booking });
+  } catch (error) {
+    next(error);
+  }
+}
