@@ -264,7 +264,7 @@ export function EventsPage() {
           <p className="py-12 text-center text-sm font-medium text-navy-600">
             Loading upcoming events...
           </p>
-        ) : events.length === 0 ? (
+        ) : !errorMessage && events.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-card">
             <p className="text-base font-semibold text-navy-900">
               No upcoming events match your search
@@ -273,13 +273,13 @@ export function EventsPage() {
               Try adjusting your venue, category, or date filters.
             </p>
           </div>
-        ) : (
+        ) : events.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
           </div>
-        )}
+        ) : null}
       </main>
     </div>
   );

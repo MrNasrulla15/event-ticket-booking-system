@@ -1,8 +1,10 @@
 import { FormEvent, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Ticket } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/AuthLayout';
+import { PasswordInput } from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../services/api';
+import { isValidEmail } from '../utils/validation';
 
 export function RegisterPage() {
   const { user, isLoading: authLoading, register } = useAuth();
@@ -11,7 +13,6 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -30,7 +31,7 @@ export function RegisterPage() {
       setErrorMessage('Full name is required.');
       return;
     }
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMessage('Please enter a valid email address.');
       return;
     }
@@ -58,117 +59,68 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-card">
-        <div className="mb-6 flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-white">
-            <Ticket className="h-5 w-5 text-coral-500" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="text-xl font-bold text-navy-900">Create your account</h1>
-            <p className="text-sm text-navy-600">
-              Join StagePass to book concerts, sports, and conferences
-            </p>
-          </div>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Join StagePass to book concerts, sports, and conferences"
+      errorMessage={errorMessage}
+      footerText="Already have an account?"
+      footerLinkText="Sign in"
+      footerLinkTo="/login"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div>
+          <label
+            htmlFor="register-name"
+            className="mb-1.5 block text-sm font-medium text-navy-800"
+          >
+            Full name
+          </label>
+          <input
+            id="register-name"
+            type="text"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Alice Johnson"
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-navy-900"
+          />
         </div>
 
-        {errorMessage && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg border border-coral-100 bg-coral-50 px-3.5 py-2.5 text-sm font-medium text-coral-700"
+        <div>
+          <label
+            htmlFor="register-email"
+            className="mb-1.5 block text-sm font-medium text-navy-800"
           >
-            {errorMessage}
-          </div>
-        )}
+            Email address
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-navy-900"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div>
-            <label
-              htmlFor="register-name"
-              className="mb-1.5 block text-sm font-medium text-navy-800"
-            >
-              Full name
-            </label>
-            <input
-              id="register-name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Alice Johnson"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-navy-900"
-            />
-          </div>
+        <PasswordInput
+          id="register-password"
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="Minimum 8 characters"
+          autoComplete="new-password"
+        />
 
-          <div>
-            <label
-              htmlFor="register-email"
-              className="mb-1.5 block text-sm font-medium text-navy-800"
-            >
-              Email address
-            </label>
-            <input
-              id="register-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 focus:border-navy-900"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="register-password"
-              className="mb-1.5 block text-sm font-medium text-navy-800"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="register-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-navy-900 placeholder:text-slate-400 focus:border-navy-900"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 hover:text-navy-900"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-lg bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting ? 'Creating account...' : 'Create account'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-navy-600">
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-coral-600 hover:text-coral-700"
-          >
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </main>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full rounded-lg bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSubmitting ? 'Creating account...' : 'Create account'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
