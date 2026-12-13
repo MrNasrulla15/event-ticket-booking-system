@@ -199,4 +199,39 @@ describe('Event Discovery Dashboard & Search', () => {
       expect(params.get('startDate')).toBe(expectedLocalStart);
     });
   });
+
+  it('exposes aria-pressed state on category filter buttons for keyboard and screen-reader users', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/api/auth/me')) {
+        return jsonResponse({ user: STANDARD_USER });
+      }
+      if (url.includes('/api/events')) {
+        return jsonResponse({ events: [FUTURE_CONCERT] });
+      }
+      return jsonResponse({ message: 'Not found' }, 404);
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    const allEventsBtn = await screen.findByRole('button', {
+      name: /^all events$/i,
+    });
+    const concertsBtn = screen.getByRole('button', { name: /^concerts$/i });
+
+    expect(allEventsBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(concertsBtn).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(concertsBtn);
+
+    await waitFor(() => {
+      expect(concertsBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(allEventsBtn).toHaveAttribute('aria-pressed', 'false');
+    });
+  });
 });
