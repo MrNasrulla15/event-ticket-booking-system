@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy: #0f172a;
+  --color-navy-soft: #1e293b;
+  --color-coral: #f43f5e;
+  --color-coral-hover: #e11d48;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      Roboto, sans-serif;
+    color: var(--color-navy);
+    background-color: var(--color-surface-muted);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 2px;
+  }
+}
