@@ -4,10 +4,11 @@ import {
   createEvent,
   deleteEventById,
   findEventByCode,
+  findEventById,
   findUpcomingEvents,
   updateEventById,
 } from '../repositories/event.repository';
-import { ConflictError } from '../utils/errors';
+import { ConflictError, NotFoundError } from '../utils/errors';
 import {
   CreateEventInput,
   SearchEventsQuery,
@@ -40,6 +41,17 @@ export async function searchUpcomingEvents(
   filters: SearchEventsQuery
 ): Promise<Event[]> {
   return findUpcomingEvents(filters);
+}
+
+/**
+ * Returns a single event by ID or throws 404 if not found.
+ */
+export async function getEventById(id: string): Promise<Event> {
+  const event = await findEventById(id);
+  if (!event) {
+    throw new NotFoundError('Event not found');
+  }
+  return event;
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   addSeatsController,
   createEventController,
   deleteEventController,
+  getEventByIdController,
   listEventsController,
   searchEventsController,
   updateEventController,
@@ -20,6 +21,7 @@ export function createEventRouter(): Router {
   router.get('/', listEventsController);
   // Register /search before /:id routes so "search" is never matched as an event ID.
   router.get('/search', searchEventsController);
+  router.get('/:id', getEventByIdController);
   router.post('/', requireAdmin, createEventController);
   router.put('/:id', requireAdmin, updateEventController);
   router.delete('/:id', requireAdmin, deleteEventController);

@@ -18,6 +18,15 @@ function rethrowIfDuplicateEventCode(error: unknown): never {
 }
 
 /**
+ * Finds an event by its primary ID.
+ */
+export async function findEventById(id: string): Promise<Event | null> {
+  return prisma.event.findUnique({
+    where: { id },
+  });
+}
+
+/**
  * Finds an event by its normalized unique eventCode.
  */
 export async function findEventByCode(

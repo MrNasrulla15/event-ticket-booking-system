@@ -3,6 +3,7 @@ import {
   addEventSeats,
   createNewEvent,
   deleteEvent,
+  getEventById,
   listUpcomingEvents,
   searchUpcomingEvents,
   updateEvent,
@@ -61,6 +62,22 @@ export async function searchEventsController(
     const events = await searchUpcomingEvents(filters);
 
     res.status(200).json({ events });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handles GET /api/events/:id requests returning single event details.
+ */
+export async function getEventByIdController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const event = await getEventById(req.params.id);
+    res.status(200).json({ event });
   } catch (error) {
     next(error);
   }
