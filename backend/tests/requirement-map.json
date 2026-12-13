@@ -204,6 +204,10 @@
       {
         "file": "backend/tests/integration/events.query.test.ts",
         "fullName": "GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search"
+      },
+      {
+        "file": "backend/tests/integration/events.query.test.ts",
+        "fullName": "GET /api/events and GET /api/events/search returns event details via GET /api/events/:id and returns 404 for unknown events or 401 if unauthenticated"
       }
     ]
   },

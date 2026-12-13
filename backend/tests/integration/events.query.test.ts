@@ -167,4 +167,45 @@ describe('GET /api/events and GET /api/events/search', () => {
       byDateAndPriceRes.body.events.map((e: { eventCode: string }) => e.eventCode)
     ).toEqual(['EVT-TECH-BLR']);
   });
+
+  it('returns event details via GET /api/events/:id and returns 404 for unknown events or 401 if unauthenticated', async () => {
+    const app = createApp();
+    const userAgent = await createAuthenticatedAgent(
+      app,
+      prisma,
+      'USER',
+      'explorer@example.com'
+    );
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-DETAIL-01',
+        name: 'Acoustic Unplugged',
+        venue: 'Hard Rock Cafe',
+        category: 'concert',
+        description: 'Live acoustic evening',
+        dateTime: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+        ticketPricePaise: 95000,
+        totalSeats: 120,
+        availableSeats: 95,
+      },
+    });
+
+    const unauthRes = await request(app).get(`/api/events/${event.id}`);
+    expect(unauthRes.status).toBe(401);
+
+    const detailRes = await userAgent.get(`/api/events/${event.id}`);
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.event).toMatchObject({
+      id: event.id,
+      eventCode: 'EVT-DETAIL-01',
+      name: 'Acoustic Unplugged',
+      description: 'Live acoustic evening',
+      ticketPricePaise: 95000,
+      availableSeats: 95,
+    });
+
+    const missingRes = await userAgent.get('/api/events/nonexistent-id');
+    expect(missingRes.status).toBe(404);
+  });
 });
