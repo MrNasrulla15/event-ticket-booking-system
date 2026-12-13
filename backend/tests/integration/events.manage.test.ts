@@ -264,4 +264,51 @@ describe('PUT /api/events/:id and POST /api/events/:id/add-seats', () => {
     expect(unchanged?.totalSeats).toBe(80);
     expect(unchanged?.availableSeats).toBe(10);
   });
+
+  it('allows ADMIN to clear optional description and imageUrl to null on PUT /api/events/:id', async () => {
+    const app = createApp();
+    const adminAgent = await createAuthenticatedAgent(
+      app,
+      prisma,
+      'ADMIN',
+      'admin@example.com'
+    );
+
+    const created = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-CLR-01',
+        name: 'Clearable Optional Fields',
+        venue: 'Main Arena',
+        category: 'concert',
+        description: 'Temporary promo text',
+        imageUrl: 'https://example.com/old-poster.jpg',
+        dateTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        ticketPricePaise: 100000,
+        totalSeats: 50,
+        availableSeats: 50,
+      },
+    });
+
+    const response = await adminAgent.put(`/api/events/${created.id}`).send({
+      eventCode: 'EVT-CLR-01',
+      name: 'Clearable Optional Fields',
+      venue: 'Main Arena',
+      category: 'concert',
+      dateTime: created.dateTime.toISOString(),
+      ticketPricePaise: 100000,
+      totalSeats: 50,
+      description: null,
+      imageUrl: null,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.description).toBeNull();
+    expect(response.body.event.imageUrl).toBeNull();
+
+    const persisted = await prisma.event.findUniqueOrThrow({
+      where: { id: created.id },
+    });
+    expect(persisted.description).toBeNull();
+    expect(persisted.imageUrl).toBeNull();
+  });
 });
