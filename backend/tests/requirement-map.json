@@ -1,0 +1,179 @@
+[
+  {
+    "id": "AUTH-01",
+    "requirement": "User Registration (Standard User & Password Hashing)",
+    "expectedBehavior": "POST /api/auth/register persists user with bcrypt passwordHash, assigns USER role (even if role=ADMIN is sent), and omits password fields in response.",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register registers a standard USER, hashes the password in SQLite, and omits password fields from the response"
+      },
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register ignores client-supplied role and always assigns standard USER role"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-02",
+    "requirement": "Duplicate Email Rejection & Normalization",
+    "expectedBehavior": "POST /api/auth/register normalizes email (trim/lowercase) and rejects duplicate registrations with 409 Conflict without creating extra rows.",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register rejects duplicate email registration with 409 Conflict and leaves only one user in SQLite"
+      },
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register treats mixed-case and whitespace-padded duplicate emails as 409 Conflict"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-03",
+    "requirement": "Registration Input Validation",
+    "expectedBehavior": "POST /api/auth/register rejects empty name, invalid email format, short password (<8), or missing password with 400 Bad Request and creates no user.",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register rejects invalid input ('empty name') with 400 Bad Request and persists no user"
+      },
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register rejects invalid input ('invalid email format') with 400 Bad Request and persists no user"
+      },
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register rejects invalid input ('password shorter than 8 characters') with 400 Bad Request and persists no user"
+      },
+      {
+        "file": "backend/tests/integration/auth.register.test.ts",
+        "fullName": "POST /api/auth/register rejects invalid input ('missing password') with 400 Bad Request and persists no user"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-04",
+    "requirement": "User Login with Signed JWT HttpOnly Cookie",
+    "expectedBehavior": "POST /api/auth/login verifies valid credentials, issues a signed JWT in an HttpOnly SameSite=Lax cookie, and returns safe user fields.",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.login.test.ts",
+        "fullName": "POST /api/auth/login authenticates a registered user, sets a signed JWT in an HttpOnly cookie, and returns safe user fields"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-04B",
+    "requirement": "Login Rejection for Invalid Credentials",
+    "expectedBehavior": "POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "AUTH-05",
+    "requirement": "JWT Cookie Session Verification & Protected Auth",
+    "expectedBehavior": "GET /api/auth/me authenticates valid access_token cookies (200) and rejects missing, malformed, or expired cookies (401).",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.session.test.ts",
+        "fullName": "GET /api/auth/me returns 200 and the authenticated user when a valid access_token cookie is sent"
+      },
+      {
+        "file": "backend/tests/integration/auth.session.test.ts",
+        "fullName": "GET /api/auth/me returns 401 Unauthorized when no access_token cookie is provided"
+      },
+      {
+        "file": "backend/tests/integration/auth.session.test.ts",
+        "fullName": "GET /api/auth/me returns 401 Unauthorized when the JWT cookie is malformed or expired"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-06",
+    "requirement": "User Logout & Cookie Invalidation",
+    "expectedBehavior": "POST /api/auth/logout clears the access_token cookie with matching flags and causes subsequent authenticated requests to return 401.",
+    "priority": "P0",
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.session.test.ts",
+        "fullName": "POST /api/auth/logout clears the access_token cookie with matching options and invalidates subsequent /api/auth/me requests"
+      }
+    ]
+  },
+  {
+    "id": "AUTH-07",
+    "requirement": "Role-Based Access Control (Admin vs Standard User)",
+    "expectedBehavior": "Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "AUTH-08",
+    "requirement": "CORS & CSRF Origin/Referer Protection",
+    "expectedBehavior": "Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers.",
+    "priority": "P1",
+    "mappedTests": []
+  },
+  {
+    "id": "EVT-01",
+    "requirement": "Create Event (Admin Only, Unique Code, Validations)",
+    "expectedBehavior": "POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER).",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "EVT-02",
+    "requirement": "List Upcoming Events & Search/Filter",
+    "expectedBehavior": "GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route.",
+    "priority": "P1",
+    "mappedTests": []
+  },
+  {
+    "id": "EVT-03",
+    "requirement": "Update Event, Add Seats & Historical Price Preservation",
+    "expectedBehavior": "PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "EVT-04",
+    "requirement": "Delete Eligible Event (Block If Booking History Exists)",
+    "expectedBehavior": "DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists.",
+    "priority": "P1",
+    "mappedTests": []
+  },
+  {
+    "id": "BKG-01",
+    "requirement": "Book Tickets (Atomic Seat Decrement & Server Total Paise)",
+    "expectedBehavior": "POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "BKG-02",
+    "requirement": "Concurrent Booking Oversell Prevention (Real SQLite)",
+    "expectedBehavior": "Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "BKG-03",
+    "requirement": "User Booking History & Historical Price Preservation",
+    "expectedBehavior": "GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits.",
+    "priority": "P0",
+    "mappedTests": []
+  },
+  {
+    "id": "BKG-04",
+    "requirement": "Booking Cancellation (Owner Only, Before Start, Once Only)",
+    "expectedBehavior": "POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely.",
+    "priority": "P0",
+    "mappedTests": []
+  }
+]

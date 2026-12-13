@@ -19,6 +19,7 @@ build/
 
 # Test coverage & reports
 coverage/
+.vitest-results.json
 
 # Git submission bundles
 *.bundle
