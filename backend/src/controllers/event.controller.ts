@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import {
   addEventSeats,
   createNewEvent,
+  deleteEvent,
   listUpcomingEvents,
   searchUpcomingEvents,
   updateEvent,
@@ -96,6 +97,22 @@ export async function addSeatsController(
     const event = await addEventSeats(req.params.id, seats);
 
     res.status(200).json({ event });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handles DELETE /api/events/:id requests from authenticated admin users.
+ */
+export async function deleteEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    await deleteEvent(req.params.id);
+    res.status(200).json({ message: 'Event deleted successfully' });
   } catch (error) {
     next(error);
   }

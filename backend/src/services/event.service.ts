@@ -2,6 +2,7 @@ import { Event } from '@prisma/client';
 import {
   addSeatsToEvent,
   createEvent,
+  deleteEventById,
   findEventByCode,
   findUpcomingEvents,
   updateEventById,
@@ -59,4 +60,11 @@ export async function addEventSeats(
   seats: number
 ): Promise<Event> {
   return addSeatsToEvent(id, seats);
+}
+
+/**
+ * Deletes an event if it has no booking history.
+ */
+export async function deleteEvent(id: string): Promise<void> {
+  await deleteEventById(id);
 }

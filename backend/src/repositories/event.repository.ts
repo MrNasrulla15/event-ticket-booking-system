@@ -167,3 +167,36 @@ export async function addSeatsToEvent(
     return tx.event.findUniqueOrThrow({ where: { id } });
   });
 }
+
+/**
+ * Deletes an event only if it exists and has zero associated booking records.
+ */
+export async function deleteEventById(id: string): Promise<void> {
+  try {
+    await prisma.$transaction(async (tx) => {
+      const existing = await tx.event.findUnique({ where: { id } });
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+
+      const bookingCount = await tx.booking.count({ where: { eventId: id } });
+      if (bookingCount > 0) {
+        throw new ConflictError(
+          'Cannot delete event with existing booking history'
+        );
+      }
+
+      await tx.event.delete({ where: { id } });
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2003'
+    ) {
+      throw new ConflictError(
+        'Cannot delete event with existing booking history'
+      );
+    }
+    throw error;
+  }
+}

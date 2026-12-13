@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   addSeatsController,
   createEventController,
+  deleteEventController,
   listEventsController,
   searchEventsController,
   updateEventController,
@@ -20,6 +21,7 @@ export function createEventRouter(): Router {
   router.get('/search', searchEventsController);
   router.post('/', requireAdmin, createEventController);
   router.put('/:id', requireAdmin, updateEventController);
+  router.delete('/:id', requireAdmin, deleteEventController);
   router.post('/:id/add-seats', requireAdmin, addSeatsController);
 
   return router;
