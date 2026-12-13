@@ -6,8 +6,6 @@ import { errorMiddleware } from './middleware/error.middleware';
 import { verifyTrustedOrigin } from './middleware/origin.middleware';
 import { createAuthRouter } from './routes/auth.routes';
 
-const trustedOrigin = new URL(env.FRONTEND_URL).origin;
-
 /**
  * Creates the Express application instance for HTTP serving and integration tests.
  */
@@ -17,7 +15,7 @@ export function createApp(): Express {
   app.use(
     cors({
       origin: (requestOrigin, callback) => {
-        if (!requestOrigin || requestOrigin === trustedOrigin) {
+        if (!requestOrigin || requestOrigin === env.TRUSTED_ORIGIN) {
           callback(null, true);
           return;
         }

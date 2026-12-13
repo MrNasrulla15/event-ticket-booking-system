@@ -3,7 +3,6 @@ import { env } from '../config/env';
 import { ForbiddenError } from '../utils/errors';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const trustedOrigin = new URL(env.FRONTEND_URL).origin;
 
 function parseOrigin(headerValue: string): string | null {
   try {
@@ -28,7 +27,7 @@ export function verifyTrustedOrigin(
 
   const originHeader = req.get('origin');
   if (originHeader) {
-    if (parseOrigin(originHeader) !== trustedOrigin) {
+    if (parseOrigin(originHeader) !== env.TRUSTED_ORIGIN) {
       next(new ForbiddenError('Untrusted request origin'));
       return;
     }
@@ -37,7 +36,7 @@ export function verifyTrustedOrigin(
   }
 
   const refererHeader = req.get('referer');
-  if (refererHeader && parseOrigin(refererHeader) !== trustedOrigin) {
+  if (refererHeader && parseOrigin(refererHeader) !== env.TRUSTED_ORIGIN) {
     next(new ForbiddenError('Untrusted request origin'));
     return;
   }

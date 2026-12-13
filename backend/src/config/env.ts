@@ -21,4 +21,7 @@ if (!parsed.success) {
   throw new Error(`Invalid environment configuration: ${details}`);
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  TRUSTED_ORIGIN: new URL(parsed.data.FRONTEND_URL).origin,
+};
