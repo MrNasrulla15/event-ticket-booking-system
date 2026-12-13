@@ -1,6 +1,6 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T11:10:53.426Z`
+- **Generated At (UTC):** `2026-12-13T15:55:13.255Z`
 - **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
@@ -13,8 +13,8 @@
 | Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 0 |
-| Executed Test Cases (Vitest) | 53 |
-| Passed Tests | 53 |
+| Executed Test Cases (Vitest) | 54 |
+| Passed Tests | 54 |
 | Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
@@ -32,7 +32,7 @@
 | AUTH-06 | P0 | User Logout & Cookie Invalidation | POST /api/auth/logout clears the access_token cookie with matching flags and causes subsequent authenticated requests to return 401. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 3 | 3 | 0 | 0 | No |
-| EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 8 | 8 | 0 | 0 | No |
+| EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 9 | 9 | 0 | 0 | No |
 | EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Covered & Passing | 4 | 4 | 0 | 0 | No |
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Covered & Passing | 5 | 5 | 0 | 0 | No |
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Covered & Passing | 3 | 3 | 0 | 0 | No |
@@ -146,7 +146,7 @@
 ### EVT-01 — Create Event (Admin Only, Unique Code, Validations) (P0 · Covered & Passing)
 
 - **Expected Behavior:** POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER).
-- **Mapped Test Cases (8):**
+- **Mapped Test Cases (9):**
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects duplicate eventCode (including case variations) with 409 Conflict`
@@ -155,7 +155,8 @@
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('zero totalSeats') with 400 Bad Request`
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid category') with 400 Bad Request`
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid dateTime') with 400 Bad Request`
-- **Passed Tests (8):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects duplicate eventCode (including case variations) with 409 Conflict`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('negative ticketPricePaise') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('fractional ticketPricePaise') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('zero totalSeats') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid category') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid dateTime') with 400 Bad Request`
+  - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects non-HTTP(S) imageUrl schemes such as javascript: and data: with 400 Bad Request`
+- **Passed Tests (9):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects duplicate eventCode (including case variations) with 409 Conflict`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('negative ticketPricePaise') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('fractional ticketPricePaise') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('zero totalSeats') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid category') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects invalid event payload ('invalid dateTime') with 400 Bad Request`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects non-HTTP(S) imageUrl schemes such as javascript: and data: with 400 Bad Request`
 - **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No

@@ -184,6 +184,10 @@
       {
         "file": "backend/tests/integration/events.create.test.ts",
         "fullName": "POST /api/events rejects invalid event payload ('invalid dateTime') with 400 Bad Request"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects non-HTTP(S) imageUrl schemes such as javascript: and data: with 400 Bad Request"
       }
     ]
   },

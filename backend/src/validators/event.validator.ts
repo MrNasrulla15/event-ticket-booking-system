@@ -2,6 +2,15 @@ import { z } from 'zod';
 
 const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
 
+function isHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Validates incoming payloads for admin event creation.
  */
@@ -28,7 +37,12 @@ export const createEventSchema = z.object({
     })
   ),
   description: z.string().trim().min(1).optional(),
-  imageUrl: z.string().trim().url('Image URL must be valid').optional(),
+  imageUrl: z
+    .string()
+    .trim()
+    .url('Image URL must be valid')
+    .refine(isHttpUrl, 'Image URL must use http or https protocol')
+    .optional(),
   dateTime: z.coerce.date({
     required_error: 'Event date and time is required',
     invalid_type_error: 'Event date and time must be a valid date',
