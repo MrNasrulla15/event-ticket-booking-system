@@ -72,7 +72,16 @@
     "requirement": "Login Rejection for Invalid Credentials",
     "expectedBehavior": "POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.login.test.ts",
+        "fullName": "POST /api/auth/login rejects wrong password with 401 Unauthorized and sets no access_token cookie"
+      },
+      {
+        "file": "backend/tests/integration/auth.login.test.ts",
+        "fullName": "POST /api/auth/login rejects unknown email with 401 Unauthorized and sets no access_token cookie"
+      }
+    ]
   },
   {
     "id": "AUTH-05",

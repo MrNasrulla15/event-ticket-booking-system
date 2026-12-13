@@ -1,6 +1,6 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T09:04:18.566Z`
+- **Generated At (UTC):** `2026-12-13T09:10:36.113Z`
 - **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
@@ -9,12 +9,12 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 6 |
+| Covered & Passing | 7 |
 | Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
-| Missing Coverage | 11 |
-| Executed Test Cases (Vitest) | 13 |
-| Passed Tests | 13 |
+| Missing Coverage | 10 |
+| Executed Test Cases (Vitest) | 15 |
+| Passed Tests | 15 |
 | Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
@@ -27,7 +27,7 @@
 | AUTH-02 | P0 | Duplicate Email Rejection & Normalization | POST /api/auth/register normalizes email (trim/lowercase) and rejects duplicate registrations with 409 Conflict without creating extra rows. | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | AUTH-03 | P0 | Registration Input Validation | POST /api/auth/register rejects empty name, invalid email format, short password (<8), or missing password with 400 Bad Request and creates no user. | Covered & Passing | 4 | 4 | 0 | 0 | No |
 | AUTH-04 | P0 | User Login with Signed JWT HttpOnly Cookie | POST /api/auth/login verifies valid credentials, issues a signed JWT in an HttpOnly SameSite=Lax cookie, and returns safe user fields. | Covered & Passing | 1 | 1 | 0 | 0 | No |
-| AUTH-04B | P0 | Login Rejection for Invalid Credentials | POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
+| AUTH-04B | P0 | Login Rejection for Invalid Credentials | POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie. | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | AUTH-05 | P0 | JWT Cookie Session Verification & Protected Auth | GET /api/auth/me authenticates valid access_token cookies (200) and rejects missing, malformed, or expired cookies (401). | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | AUTH-06 | P0 | User Logout & Cookie Invalidation | POST /api/auth/logout clears the access_token cookie with matching flags and causes subsequent authenticated requests to return 401. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
@@ -88,15 +88,16 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### AUTH-04B — Login Rejection for Invalid Credentials (P0 · Missing Coverage)
+### AUTH-04B — Login Rejection for Invalid Credentials (P0 · Covered & Passing)
 
 - **Expected Behavior:** POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie.
-- **Mapped Test Cases (0):**
-  - _None — Missing Coverage_
-- **Passed Tests (0):** None
+- **Mapped Test Cases (2):**
+  - `backend/tests/integration/auth.login.test.ts` -> `POST /api/auth/login rejects wrong password with 401 Unauthorized and sets no access_token cookie`
+  - `backend/tests/integration/auth.login.test.ts` -> `POST /api/auth/login rejects unknown email with 401 Unauthorized and sets no access_token cookie`
+- **Passed Tests (2):** `backend/tests/integration/auth.login.test.ts` -> `POST /api/auth/login rejects wrong password with 401 Unauthorized and sets no access_token cookie`; `backend/tests/integration/auth.login.test.ts` -> `POST /api/auth/login rejects unknown email with 401 Unauthorized and sets no access_token cookie`
 - **Failed Tests (0):** None
 - **Unverified Tests (0):** None
-- **Missing Coverage:** Yes — no mapped test cases yet
+- **Missing Coverage:** No
 
 ### AUTH-05 — JWT Cookie Session Verification & Protected Auth (P0 · Covered & Passing)
 
