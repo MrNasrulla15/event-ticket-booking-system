@@ -5,6 +5,7 @@ import { env } from './config/env';
 import { errorMiddleware } from './middleware/error.middleware';
 import { verifyTrustedOrigin } from './middleware/origin.middleware';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 
 /**
  * Creates the Express application instance for HTTP serving and integration tests.
@@ -28,6 +29,7 @@ export function createApp(): Express {
   app.use(cookieParser());
   app.use(verifyTrustedOrigin);
   app.use('/api/auth', createAuthRouter());
+  app.use('/api/events', createEventRouter());
   app.use(errorMiddleware);
 
   return app;

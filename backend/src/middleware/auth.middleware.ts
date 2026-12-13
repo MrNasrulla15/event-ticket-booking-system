@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ACCESS_TOKEN_COOKIE_NAME } from '../utils/cookies';
-import { UnauthorizedError } from '../utils/errors';
+import { ForbiddenError, UnauthorizedError } from '../utils/errors';
 import { verifyAccessToken } from '../utils/jwt';
 
 /**
@@ -28,4 +28,25 @@ export function requireAuth(
   } catch (error) {
     next(error);
   }
+}
+
+/**
+ * Restricts route access to authenticated ADMIN users.
+ */
+export function requireAdmin(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void {
+  if (!req.user) {
+    next(new UnauthorizedError('Authentication required'));
+    return;
+  }
+
+  if (req.user.role !== 'ADMIN') {
+    next(new ForbiddenError('Admin access required'));
+    return;
+  }
+
+  next();
 }

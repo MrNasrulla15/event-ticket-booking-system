@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T09:26:41.813Z`
-- **Vitest Exit Code:** `1`
+- **Generated At (UTC):** `2026-12-13T09:35:24.773Z`
+- **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -9,13 +9,13 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 8 |
-| Failing / Partial Failing Requirements | 2 |
+| Covered & Passing | 10 |
+| Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 7 |
 | Executed Test Cases (Vitest) | 21 |
-| Passed Tests | 18 |
-| Failed Tests | 3 |
+| Passed Tests | 21 |
+| Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -30,9 +30,9 @@
 | AUTH-04B | P0 | Login Rejection for Invalid Credentials | POST /api/auth/login rejects unknown email or wrong password with 401 Unauthorized and does not set an access_token cookie. | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | AUTH-05 | P0 | JWT Cookie Session Verification & Protected Auth | GET /api/auth/me authenticates valid access_token cookies (200) and rejects missing, malformed, or expired cookies (401). | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | AUTH-06 | P0 | User Logout & Cookie Invalidation | POST /api/auth/logout clears the access_token cookie with matching flags and causes subsequent authenticated requests to return 401. | Covered & Passing | 1 | 1 | 0 | 0 | No |
-| AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Failing | 1 | 0 | 1 | 0 | No |
+| AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 3 | 3 | 0 | 0 | No |
-| EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Failing | 2 | 0 | 2 | 0 | No |
+| EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
@@ -121,14 +121,13 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### AUTH-07 — Role-Based Access Control (Admin vs Standard User) (P0 · Failing)
+### AUTH-07 — Role-Based Access Control (Admin vs Standard User) (P0 · Covered & Passing)
 
 - **Expected Behavior:** Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts.
 - **Mapped Test Cases (1):**
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events forbids standard USER from creating an event with 403 Forbidden`
-- **Passed Tests (0):** None
-- **Failed Tests (1):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events forbids standard USER from creating an event with 403 Forbidden`
-  - Failure detail (`backend/tests/integration/events.create.test.ts` -> `POST /api/events forbids standard USER from creating an event with 403 Forbidden`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
+- **Passed Tests (1):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events forbids standard USER from creating an event with 403 Forbidden`
+- **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
@@ -144,16 +143,14 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### EVT-01 — Create Event (Admin Only, Unique Code, Validations) (P0 · Failing)
+### EVT-01 — Create Event (Admin Only, Unique Code, Validations) (P0 · Covered & Passing)
 
 - **Expected Behavior:** POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER).
 - **Mapped Test Cases (2):**
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`
   - `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`
-- **Passed Tests (0):** None
-- **Failed Tests (2):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`
-  - Failure detail (`backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
-  - Failure detail (`backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`): TypeError: Cannot read properties of undefined (reading 'deleteMany')
+- **Passed Tests (2):** `backend/tests/integration/events.create.test.ts` -> `POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats`; `backend/tests/integration/events.create.test.ts` -> `POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized`
+- **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
