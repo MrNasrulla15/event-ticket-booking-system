@@ -846,7 +846,7 @@ The next GREEN and REFACTOR phases must happen only after my confirmation.
 Start by inspecting the empty workspace. Do not write application code yet.
 Phase 0 — Workspace Inspection & Setup Plan
 1. Actual Workspace Inspection
-I inspected c:\Users\nasru\OneDrive\Desktop\Incubyte_Project\event-ticket-booking-system and the local toolchain:
+I inspected [REDACTED_LOCAL_PATH] and the local toolchain:
 
 Workspace contents:
 prompts/ containing antigravity_session_01.jsonl (0 bytes)
