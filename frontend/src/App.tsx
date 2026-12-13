@@ -1,14 +1,55 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navbar } from './components/Navbar';
+import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+
+function AuthenticatedShell({ title }: { title: string }) {
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <h1 className="text-2xl font-bold text-navy-900">{title}</h1>
+      </main>
+    </div>
+  );
+}
+
 export function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <div className="rounded-2xl bg-white p-8 shadow-card">
-        <h1 className="text-2xl font-bold text-navy-900">
-          StagePass Event Booking
-        </h1>
-        <p className="mt-2 text-sm text-navy-600">
-          Frontend workspace initialized.
-        </p>
-      </div>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedShell title="Upcoming Events" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bookings"
+          element={
+            <ProtectedRoute>
+              <AuthenticatedShell title="My Bookings" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminRoute>
+                <AuthenticatedShell title="Admin Event Management" />
+              </AdminRoute>
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
