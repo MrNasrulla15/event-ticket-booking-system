@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { ApiError } from '../services/api';
@@ -12,6 +12,7 @@ export function MyBookingsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const cancelLockRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -41,6 +42,8 @@ export function MyBookingsPage() {
   }, []);
 
   async function handleConfirmCancel(bookingId: string) {
+    if (cancelLockRef.current) return;
+    cancelLockRef.current = true;
     setCancellingId(bookingId);
     setErrorMessage(null);
     try {
@@ -58,6 +61,7 @@ export function MyBookingsPage() {
           : 'Unable to cancel booking. Please try again.'
       );
     } finally {
+      cancelLockRef.current = false;
       setCancellingId(null);
     }
   }

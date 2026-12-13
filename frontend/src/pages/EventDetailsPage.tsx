@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, CheckCircle2, MapPin, Ticket } from 'lucide-react';
 import { ApiError } from '../services/api';
@@ -22,6 +22,7 @@ export function EventDetailsPage() {
   const [confirmedBooking, setConfirmedBooking] =
     useState<BookingRecord | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const bookingLockRef = useRef(false);
 
   useEffect(() => {
     if (!id) return;
@@ -94,7 +95,7 @@ export function EventDetailsPage() {
 
   async function handleBook(e: FormEvent) {
     e.preventDefault();
-    if (!event) return;
+    if (!event || bookingLockRef.current || confirmedBooking) return;
     setBookingError(null);
 
     if (validQuantity < 1) {
@@ -102,6 +103,7 @@ export function EventDetailsPage() {
       return;
     }
 
+    bookingLockRef.current = true;
     setIsSubmitting(true);
     try {
       const booking = await bookEventTickets(event.id, validQuantity);
@@ -122,6 +124,7 @@ export function EventDetailsPage() {
           : 'Unable to complete booking. Please try again.'
       );
     } finally {
+      bookingLockRef.current = false;
       setIsSubmitting(false);
     }
   }
@@ -197,7 +200,16 @@ export function EventDetailsPage() {
             {formatINRFromPaise(event.ticketPricePaise)} per ticket
           </p>
 
-          {confirmedBooking && (
+          {bookingError && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-coral-100 bg-coral-50 px-3.5 py-2.5 text-sm font-medium text-coral-700"
+            >
+              {bookingError}
+            </div>
+          )}
+
+          {confirmedBooking ? (
             <div
               role="status"
               className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
@@ -213,66 +225,71 @@ export function EventDetailsPage() {
                 {confirmedBooking.tickets} ticket(s) ·{' '}
                 {formatINRFromPaise(confirmedBooking.totalPricePaise)}
               </p>
-              <Link
-                to="/bookings"
-                className="mt-2 inline-block text-xs font-semibold text-emerald-800 underline hover:text-emerald-950"
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/bookings"
+                  className="inline-flex items-center justify-center rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800"
+                >
+                  View My Bookings
+                </Link>
+                {!isBookingDisabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmedBooking(null);
+                      setBookingError(null);
+                    }}
+                    className="inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    Book More Tickets
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleBook} noValidate className="mt-5 space-y-4">
+              <div>
+                <label
+                  htmlFor="ticket-quantity"
+                  className="mb-1.5 block text-sm font-medium text-navy-800"
+                >
+                  Number of tickets
+                </label>
+                <input
+                  id="ticket-quantity"
+                  type="number"
+                  min={1}
+                  max={Math.max(1, event.availableSeats)}
+                  step={1}
+                  disabled={isBookingDisabled}
+                  value={ticketInput}
+                  onChange={(e) => setTicketInput(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 disabled:bg-slate-100"
+                />
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
+                <span className="text-sm font-medium text-navy-700">Total (INR)</span>
+                <span className="text-lg font-extrabold text-navy-900">
+                  {formatINRFromPaise(totalPaise)}
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isBookingDisabled || isSubmitting}
+                className="w-full rounded-lg bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
               >
-                View My Bookings
-              </Link>
-            </div>
+                {isSoldOut
+                  ? 'Sold Out'
+                  : hasStarted
+                    ? 'Event Started'
+                    : isSubmitting
+                      ? 'Confirming...'
+                      : 'Confirm Booking'}
+              </button>
+            </form>
           )}
-
-          {bookingError && (
-            <div
-              role="alert"
-              className="mt-4 rounded-xl border border-coral-100 bg-coral-50 px-3.5 py-2.5 text-sm font-medium text-coral-700"
-            >
-              {bookingError}
-            </div>
-          )}
-
-          <form onSubmit={handleBook} noValidate className="mt-5 space-y-4">
-            <div>
-              <label
-                htmlFor="ticket-quantity"
-                className="mb-1.5 block text-sm font-medium text-navy-800"
-              >
-                Number of tickets
-              </label>
-              <input
-                id="ticket-quantity"
-                type="number"
-                min={1}
-                max={Math.max(1, event.availableSeats)}
-                step={1}
-                disabled={isBookingDisabled}
-                value={ticketInput}
-                onChange={(e) => setTicketInput(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 disabled:bg-slate-100"
-              />
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-              <span className="text-sm font-medium text-navy-700">Total (INR)</span>
-              <span className="text-lg font-extrabold text-navy-900">
-                {formatINRFromPaise(totalPaise)}
-              </span>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isBookingDisabled || isSubmitting}
-              className="w-full rounded-lg bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-coral-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-            >
-              {isSoldOut
-                ? 'Sold Out'
-                : hasStarted
-                  ? 'Event Started'
-                  : isSubmitting
-                    ? 'Confirming...'
-                    : 'Confirm Booking'}
-            </button>
-          </form>
         </aside>
       </div>
     </main>

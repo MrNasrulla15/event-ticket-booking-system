@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Pencil, Plus, PlusCircle, Trash2 } from 'lucide-react';
 import {
   AdminEventForm,
@@ -33,6 +33,7 @@ export function AdminPage() {
   const [seatsToAdd, setSeatsToAdd] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
+  const mutationLockRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -77,6 +78,7 @@ export function AdminPage() {
 
   async function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
+    if (mutationLockRef.current) return;
     setErrorMessage(null);
     setStatusMessage(null);
 
@@ -86,6 +88,7 @@ export function AdminPage() {
       return;
     }
 
+    mutationLockRef.current = true;
     setIsSaving(true);
     try {
       if (formMode === 'edit' && editingId) {
@@ -109,11 +112,13 @@ export function AdminPage() {
           : 'Unable to save event changes.'
       );
     } finally {
+      mutationLockRef.current = false;
       setIsSaving(false);
     }
   }
 
   async function handleConfirmAddSeats(eventId: string) {
+    if (mutationLockRef.current) return;
     setErrorMessage(null);
     setStatusMessage(null);
     const parsedSeats = Number(seatsToAdd);
@@ -122,6 +127,7 @@ export function AdminPage() {
       return;
     }
 
+    mutationLockRef.current = true;
     setBusyEventId(eventId);
     try {
       const updated = await addEventSeatsRequest(eventId, parsedSeats);
@@ -136,11 +142,14 @@ export function AdminPage() {
         error instanceof ApiError ? error.message : 'Unable to add seats.'
       );
     } finally {
+      mutationLockRef.current = false;
       setBusyEventId(null);
     }
   }
 
   async function handleConfirmDelete(eventId: string) {
+    if (mutationLockRef.current) return;
+    mutationLockRef.current = true;
     setErrorMessage(null);
     setStatusMessage(null);
     setBusyEventId(eventId);
@@ -155,6 +164,7 @@ export function AdminPage() {
       );
       setConfirmDeleteId(null);
     } finally {
+      mutationLockRef.current = false;
       setBusyEventId(null);
     }
   }
