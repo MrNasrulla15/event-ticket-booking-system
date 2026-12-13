@@ -120,7 +120,12 @@
     "requirement": "Role-Based Access Control (Admin vs Standard User)",
     "expectedBehavior": "Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events forbids standard USER from creating an event with 403 Forbidden"
+      }
+    ]
   },
   {
     "id": "AUTH-08",
@@ -147,7 +152,16 @@
     "requirement": "Create Event (Admin Only, Unique Code, Validations)",
     "expectedBehavior": "POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER).",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events allows ADMIN to create an event and persists it in SQLite with availableSeats equal to totalSeats"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized"
+      }
+    ]
   },
   {
     "id": "EVT-02",
