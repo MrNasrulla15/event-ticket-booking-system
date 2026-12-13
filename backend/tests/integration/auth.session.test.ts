@@ -75,3 +75,50 @@ describe('GET /api/auth/me', () => {
     expect(expiredRes.body.message).toBeTruthy();
   });
 });
+
+describe('POST /api/auth/logout', () => {
+  beforeEach(async () => {
+    await prisma.user.deleteMany();
+  });
+
+  it('clears the access_token cookie with matching options and invalidates subsequent /api/auth/me requests', async () => {
+    const app = createApp();
+    const agent = request.agent(app);
+
+    await agent.post('/api/auth/register').send({
+      name: 'Alice Johnson',
+      email: 'alice@example.com',
+      password: 'StrongPassword123!',
+    });
+
+    const loginRes = await agent.post('/api/auth/login').send({
+      email: 'alice@example.com',
+      password: 'StrongPassword123!',
+    });
+    expect(loginRes.status).toBe(200);
+
+    const logoutRes = await agent.post('/api/auth/logout');
+
+    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.body.message).toBeTruthy();
+
+    const rawSetCookie = logoutRes.headers['set-cookie'];
+    const cookies = Array.isArray(rawSetCookie)
+      ? rawSetCookie
+      : rawSetCookie
+        ? [rawSetCookie]
+        : [];
+    const clearedCookie = cookies.find((cookie) =>
+      cookie.startsWith('access_token=;')
+    );
+
+    expect(clearedCookie).toBeDefined();
+    expect(clearedCookie).toMatch(/HttpOnly/i);
+    expect(clearedCookie).toMatch(/SameSite=Lax/i);
+    expect(clearedCookie).toMatch(/Path=\//i);
+    expect(clearedCookie).toMatch(/(Expires=Thu, 01 Jan 1970|Max-Age=0)/i);
+
+    const meAfterLogoutRes = await agent.get('/api/auth/me');
+    expect(meAfterLogoutRes.status).toBe(401);
+  });
+});
