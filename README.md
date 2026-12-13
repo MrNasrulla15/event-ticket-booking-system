@@ -409,7 +409,7 @@ Configuration, dependency setup, documentation, styling, and screenshot capture 
 - SQLite concurrency is handled and tested, but high-volume multi-server production deployments would require a more scalable database architecture.
 - The application is a local/full-stack project and has not been deployed to a public hosting service.
 - Dependency audit advisories were reviewed. Major upgrades that could introduce breaking changes were not applied without a separate approval.
-- ChatGPT and Gemini conversation exports should be added if original exports become available. The repository should not claim exports that do not exist.
+- ChatGPT, Gemini and Codex conversation exports should be added if original exports become available. The repository should not claim exports that do not exist.
 
 ## My AI Usage
 
@@ -431,9 +431,11 @@ Antigravity served as the primary IDE coding agent during implementation and the
 
 Development was interrupted by an Antigravity quota limit. Antigravity's work then continued through an alternate Copilot SDK coding workflow. This interruption is recorded factually and does not imply that existing implementation or test history was fabricated.
 
-### Copilot SDK
+### Codex and Copilot SDK
 
-Copilot SDK continued the repository audit and remediation, including:
+After Antigravity's usage quota was exhausted, I supplied Codex with the available Antigravity history and a handoff prepared through additional Gemini research and ChatGPT prompt review. Codex continued the remaining repository audit and remediation, provided the final README and delivery workflow, and ran the verification commands reported here. I reviewed and approved each implementation, commit and submission decision.
+
+In this repository, "Codex" refers to the Copilot SDK coding workflow used during the handoff. It continued the repository audit and remediation, including:
 
 - Repository and Git discovery
 - Verification of historical findings against current source
@@ -458,9 +460,14 @@ GitHub Copilot/Copilot SDK also increased iteration speed for repository discove
 
 ## AI Conversation History
 
-The repository's `prompts/` directory is reserved for original AI conversation exports or complete conversation copies. The Antigravity Markdown conversation copy is preserved there. Secret values and personal or local path information must be reviewed and redacted in submitted copies only where necessary, while preserving the remaining technical conversation.
+The repository's `prompts/` directory contains both available Antigravity representations:
 
-ChatGPT and Google Gemini conversation exports are not currently included unless they have been supplied as original exports. No missing conversation has been reconstructed or summarized in place of an original export.
+- `prompts/antigravity_session_01.md` is a retained Markdown transcript copy that was redacted for sensitive values and local paths.
+- `prompts/antigravity_session_01.jsonl` is a valid 1,480-line redacted derivative generated from the native Antigravity `transcript_full.jsonl` export. It is not claimed to be an untouched, byte-for-byte native export.
+
+The redaction process removed credentials and local paths and preserved the remaining conversational content. Neither Antigravity file was converted back into a reconstructed or summarized session.
+
+Original ChatGPT and Google Gemini conversation exports are not currently available in `prompts/`. A separate Codex conversation export is also unavailable. These sessions are therefore not claimed to be complete or included; no missing conversation has been reconstructed or presented as an original export.
 
 ## Repository Hygiene
 
