@@ -1,6 +1,6 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T16:00:20.104Z`
+- **Generated At (UTC):** `2026-12-13T16:13:02.755Z`
 - **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
@@ -13,8 +13,8 @@
 | Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 0 |
-| Executed Test Cases (Vitest) | 55 |
-| Passed Tests | 55 |
+| Executed Test Cases (Vitest) | 56 |
+| Passed Tests | 56 |
 | Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
@@ -31,7 +31,7 @@
 | AUTH-05 | P0 | JWT Cookie Session Verification & Protected Auth | GET /api/auth/me authenticates valid access_token cookies (200) and rejects missing, malformed, or expired cookies (401). | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | AUTH-06 | P0 | User Logout & Cookie Invalidation | POST /api/auth/logout clears the access_token cookie with matching flags and causes subsequent authenticated requests to return 401. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Covered & Passing | 1 | 1 | 0 | 0 | No |
-| AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 3 | 3 | 0 | 0 | No |
+| AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 4 | 4 | 0 | 0 | No |
 | EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 9 | 9 | 0 | 0 | No |
 | EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Covered & Passing | 4 | 4 | 0 | 0 | No |
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Covered & Passing | 6 | 6 | 0 | 0 | No |
@@ -134,11 +134,12 @@
 ### AUTH-08 — CORS & CSRF Origin/Referer Protection (P1 · Covered & Passing)
 
 - **Expected Behavior:** Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers.
-- **Mapped Test Cases (3):**
+- **Mapped Test Cases (4):**
   - `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows credentialed CORS only for FRONTEND_URL and omits Access-Control-Allow-Origin for untrusted origins`
   - `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection rejects state-changing requests with untrusted Origin or Referer with 403 Forbidden`
   - `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows state-changing requests from the trusted FRONTEND_URL origin`
-- **Passed Tests (3):** `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows credentialed CORS only for FRONTEND_URL and omits Access-Control-Allow-Origin for untrusted origins`; `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection rejects state-changing requests with untrusted Origin or Referer with 403 Forbidden`; `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows state-changing requests from the trusted FRONTEND_URL origin`
+  - `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection sets defensive security headers and disables X-Powered-By`
+- **Passed Tests (4):** `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows credentialed CORS only for FRONTEND_URL and omits Access-Control-Allow-Origin for untrusted origins`; `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection rejects state-changing requests with untrusted Origin or Referer with 403 Forbidden`; `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection allows state-changing requests from the trusted FRONTEND_URL origin`; `backend/tests/integration/auth.security.test.ts` -> `CORS and Origin/Referer CSRF protection sets defensive security headers and disables X-Powered-By`
 - **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No

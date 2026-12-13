@@ -144,6 +144,10 @@
       {
         "file": "backend/tests/integration/auth.security.test.ts",
         "fullName": "CORS and Origin/Referer CSRF protection allows state-changing requests from the trusted FRONTEND_URL origin"
+      },
+      {
+        "file": "backend/tests/integration/auth.security.test.ts",
+        "fullName": "CORS and Origin/Referer CSRF protection sets defensive security headers and disables X-Powered-By"
       }
     ]
   },
