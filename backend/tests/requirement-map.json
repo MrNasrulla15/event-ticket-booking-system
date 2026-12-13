@@ -127,7 +127,20 @@
     "requirement": "CORS & CSRF Origin/Referer Protection",
     "expectedBehavior": "Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers.",
     "priority": "P1",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/auth.security.test.ts",
+        "fullName": "CORS and Origin/Referer CSRF protection allows credentialed CORS only for FRONTEND_URL and omits Access-Control-Allow-Origin for untrusted origins"
+      },
+      {
+        "file": "backend/tests/integration/auth.security.test.ts",
+        "fullName": "CORS and Origin/Referer CSRF protection rejects state-changing requests with untrusted Origin or Referer with 403 Forbidden"
+      },
+      {
+        "file": "backend/tests/integration/auth.security.test.ts",
+        "fullName": "CORS and Origin/Referer CSRF protection allows state-changing requests from the trusted FRONTEND_URL origin"
+      }
+    ]
   },
   {
     "id": "EVT-01",
