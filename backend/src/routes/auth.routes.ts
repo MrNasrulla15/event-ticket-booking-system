@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   loginController,
+  logoutController,
   meController,
   registerController,
 } from '../controllers/auth.controller';
@@ -14,6 +15,7 @@ export function createAuthRouter(): Router {
 
   router.post('/register', registerController);
   router.post('/login', loginController);
+  router.post('/logout', logoutController);
   router.get('/me', requireAuth, meController);
 
   return router;

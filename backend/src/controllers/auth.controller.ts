@@ -69,3 +69,17 @@ export async function meController(
     next(error);
   }
 }
+
+/**
+ * Clears the HttpOnly access_token cookie to log the user out.
+ */
+export function logoutController(_req: Request, res: Response): void {
+  res.clearCookie('access_token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/',
+  });
+
+  res.status(200).json({ message: 'Logged out successfully' });
+}
