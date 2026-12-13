@@ -5,6 +5,7 @@ import { env } from './config/env';
 import { errorMiddleware } from './middleware/error.middleware';
 import { verifyTrustedOrigin } from './middleware/origin.middleware';
 import { createAuthRouter } from './routes/auth.routes';
+import { createBookingRouter } from './routes/booking.routes';
 import { createEventRouter } from './routes/event.routes';
 
 /**
@@ -30,6 +31,7 @@ export function createApp(): Express {
   app.use(verifyTrustedOrigin);
   app.use('/api/auth', createAuthRouter());
   app.use('/api/events', createEventRouter());
+  app.use('/api/bookings', createBookingRouter());
   app.use(errorMiddleware);
 
   return app;

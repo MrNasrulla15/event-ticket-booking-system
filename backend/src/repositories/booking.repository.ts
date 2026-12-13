@@ -1,6 +1,36 @@
-import { Booking } from '@prisma/client';
+import { Booking, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { ConflictError, NotFoundError } from '../utils/errors';
+
+const bookingWithEventInclude = {
+  event: {
+    select: {
+      id: true,
+      eventCode: true,
+      name: true,
+      venue: true,
+      category: true,
+      dateTime: true,
+    },
+  },
+} as const;
+
+export type BookingWithEvent = Prisma.BookingGetPayload<{
+  include: typeof bookingWithEventInclude;
+}>;
+
+/**
+ * Lists all bookings belonging to the specified user, ordered newest-first with event details.
+ */
+export async function findBookingsByUserId(
+  userId: string
+): Promise<BookingWithEvent[]> {
+  return prisma.booking.findMany({
+    where: { userId },
+    include: bookingWithEventInclude,
+    orderBy: { bookingTime: 'desc' },
+  });
+}
 
 export interface CreateAtomicBookingInput {
   userId: string;

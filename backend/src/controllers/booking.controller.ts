@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { bookTickets } from '../services/booking.service';
+import { bookTickets, getMyBookings } from '../services/booking.service';
 import { UnauthorizedError } from '../utils/errors';
 import { bookTicketsSchema } from '../validators/booking.validator';
 
@@ -24,6 +24,26 @@ export async function bookTicketsController(
     });
 
     res.status(201).json({ booking });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handles GET /api/bookings/me requests returning the logged-in user's bookings.
+ */
+export async function getMyBookingsController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required');
+    }
+
+    const bookings = await getMyBookings(req.user.id);
+    res.status(200).json({ bookings });
   } catch (error) {
     next(error);
   }
