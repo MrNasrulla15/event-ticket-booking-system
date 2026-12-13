@@ -19,3 +19,12 @@ export class ConflictError extends AppError {
     super(409, message);
   }
 }
+
+/**
+ * Error thrown when authentication fails or credentials are invalid (HTTP 401).
+ */
+export class UnauthorizedError extends AppError {
+  constructor(message: string) {
+    super(401, message);
+  }
+}

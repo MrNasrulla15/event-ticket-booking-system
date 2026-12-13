@@ -10,6 +10,10 @@ export interface PublicUser {
   createdAt: Date;
 }
 
+export interface AuthUserRecord extends PublicUser {
+  passwordHash: string;
+}
+
 export interface CreateUserInput {
   name: string;
   email: string;
@@ -31,6 +35,21 @@ export async function findUserByEmail(email: string): Promise<PublicUser | null>
   return prisma.user.findUnique({
     where: { email },
     select: publicUserSelect,
+  });
+}
+
+/**
+ * Finds a user record including passwordHash strictly for login verification.
+ */
+export async function findUserForAuthByEmail(
+  email: string
+): Promise<AuthUserRecord | null> {
+  return prisma.user.findUnique({
+    where: { email },
+    select: {
+      ...publicUserSelect,
+      passwordHash: true,
+    },
   });
 }
 

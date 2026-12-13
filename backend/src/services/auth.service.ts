@@ -1,15 +1,27 @@
 import {
   createStandardUser,
   findUserByEmail,
+  findUserForAuthByEmail,
   PublicUser,
 } from '../repositories/user.repository';
-import { ConflictError } from '../utils/errors';
-import { hashPassword } from '../utils/password';
+import { ConflictError, UnauthorizedError } from '../utils/errors';
+import { signAccessToken } from '../utils/jwt';
+import { hashPassword, verifyPassword } from '../utils/password';
 
 export interface RegisterUserInput {
   name: string;
   email: string;
   password: string;
+}
+
+export interface LoginUserInput {
+  email: string;
+  password: string;
+}
+
+export interface LoginResult {
+  user: PublicUser;
+  accessToken: string;
 }
 
 /**
@@ -30,4 +42,30 @@ export async function registerUser(
     email: input.email,
     passwordHash,
   });
+}
+
+/**
+ * Authenticates credentials and returns a safe public user plus signed JWT.
+ */
+export async function loginUser(input: LoginUserInput): Promise<LoginResult> {
+  const authRecord = await findUserForAuthByEmail(input.email);
+  if (!authRecord) {
+    throw new UnauthorizedError('Invalid email or password');
+  }
+
+  const isPasswordValid = await verifyPassword(
+    input.password,
+    authRecord.passwordHash
+  );
+  if (!isPasswordValid) {
+    throw new UnauthorizedError('Invalid email or password');
+  }
+
+  const { passwordHash: _passwordHash, ...publicUser } = authRecord;
+  const accessToken = signAccessToken({
+    sub: publicUser.id,
+    role: publicUser.role,
+  });
+
+  return { user: publicUser, accessToken };
 }
