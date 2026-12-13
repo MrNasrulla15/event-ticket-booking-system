@@ -230,6 +230,7 @@ export function EventsPage() {
                 <button
                   key={cat.label}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => void handleCategorySelect(cat.value)}
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     active
