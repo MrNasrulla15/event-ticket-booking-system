@@ -82,7 +82,7 @@ export function AdminPage() {
     setErrorMessage(null);
     setStatusMessage(null);
 
-    const validation = validateEventForm(form);
+    const validation = validateEventForm(form, formMode ?? 'create');
     if (!validation.payload) {
       setErrorMessage(validation.error);
       return;

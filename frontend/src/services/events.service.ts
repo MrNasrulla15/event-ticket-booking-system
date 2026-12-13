@@ -56,8 +56,8 @@ export interface EventMutationInput {
   name: string;
   venue: string;
   category: EventCategory;
-  description?: string;
-  imageUrl?: string;
+  description?: string | null;
+  imageUrl?: string | null;
   dateTime: string;
   ticketPricePaise: number;
   totalSeats: number;

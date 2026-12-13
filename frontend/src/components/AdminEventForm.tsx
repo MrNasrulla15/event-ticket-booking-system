@@ -50,7 +50,8 @@ export function eventToFormState(item: EventItem): EventFormState {
 }
 
 export function validateEventForm(
-  form: EventFormState
+  form: EventFormState,
+  mode: 'create' | 'edit' = 'create'
 ): { payload: EventMutationInput; error?: never } | { payload?: never; error: string } {
   const eventCode = form.eventCode.trim().toUpperCase();
   const name = form.name.trim();
@@ -86,11 +87,18 @@ export function validateEventForm(
     totalSeats: totalSeatsNumber,
   };
 
-  if (form.description.trim()) {
-    payload.description = form.description.trim();
+  const trimmedDescription = form.description.trim();
+  if (trimmedDescription) {
+    payload.description = trimmedDescription;
+  } else if (mode === 'edit') {
+    payload.description = null;
   }
-  if (form.imageUrl.trim()) {
-    payload.imageUrl = form.imageUrl.trim();
+
+  const trimmedImageUrl = form.imageUrl.trim();
+  if (trimmedImageUrl) {
+    payload.imageUrl = trimmedImageUrl;
+  } else if (mode === 'edit') {
+    payload.imageUrl = null;
   }
 
   return { payload };
