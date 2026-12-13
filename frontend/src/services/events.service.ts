@@ -15,9 +15,18 @@ interface EventsResponse {
   events: EventItem[];
 }
 
+interface EventResponse {
+  event: EventItem;
+}
+
 export async function fetchUpcomingEvents(): Promise<EventItem[]> {
   const data = await apiRequest<EventsResponse>('/api/events');
   return data.events;
+}
+
+export async function fetchEventById(id: string): Promise<EventItem> {
+  const data = await apiRequest<EventResponse>(`/api/events/${id}`);
+  return data.event;
 }
 
 export async function searchEvents(

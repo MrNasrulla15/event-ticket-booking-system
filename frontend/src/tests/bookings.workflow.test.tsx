@@ -86,7 +86,8 @@ describe('Event Details, Ticket Booking & My Bookings Workflows', () => {
       await screen.findByRole('heading', { name: 'Midnight Echoes Live Concert' })
     ).toBeInTheDocument();
     expect(screen.getByText(/10 seats available/i)).toBeInTheDocument();
-    expect(screen.getByText(/₹1,499/)).toBeInTheDocument();
+    expect(screen.getByText(/₹1,499\s+per ticket/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/₹1,499/).length).toBeGreaterThanOrEqual(2);
 
     const quantityInput = screen.getByLabelText(/number of tickets/i);
     await user.clear(quantityInput);
