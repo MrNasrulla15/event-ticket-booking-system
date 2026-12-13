@@ -212,7 +212,28 @@
     "requirement": "Update Event, Add Seats & Historical Price Preservation",
     "expectedBehavior": "PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to update an event and recalculates availableSeats while preserving reserved seats"
+      },
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats rejects reducing totalSeats below confirmed reserved seats with 409 Conflict"
+      },
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats rejects updating an event with another event code (409) and enforces ADMIN/404 checks"
+      },
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to add seats to an upcoming event and blocks USER or invalid seat counts"
+      },
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict"
+      }
+    ]
   },
   {
     "id": "EVT-04",
