@@ -1,7 +1,10 @@
 import { Event, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { ConflictError } from '../utils/errors';
-import { CreateEventInput } from '../validators/event.validator';
+import {
+  CreateEventInput,
+  SearchEventsQuery,
+} from '../validators/event.validator';
 
 /**
  * Finds an event by its normalized unique eventCode.
@@ -11,6 +14,44 @@ export async function findEventByCode(
 ): Promise<Event | null> {
   return prisma.event.findUnique({
     where: { eventCode },
+  });
+}
+
+/**
+ * Lists upcoming events (strictly after current time), optionally filtered by search criteria.
+ */
+export async function findUpcomingEvents(
+  filters: SearchEventsQuery = {}
+): Promise<Event[]> {
+  const now = new Date();
+  const dateConditions: Prisma.EventWhereInput[] = [{ dateTime: { gt: now } }];
+
+  if (filters.startDate) {
+    dateConditions.push({ dateTime: { gte: filters.startDate } });
+  }
+  if (filters.endDate) {
+    dateConditions.push({ dateTime: { lte: filters.endDate } });
+  }
+
+  const priceFilter: Prisma.IntFilter = {};
+  if (filters.minPricePaise !== undefined) {
+    priceFilter.gte = filters.minPricePaise;
+  }
+  if (filters.maxPricePaise !== undefined) {
+    priceFilter.lte = filters.maxPricePaise;
+  }
+
+  return prisma.event.findMany({
+    where: {
+      AND: dateConditions,
+      ...(filters.name ? { name: { contains: filters.name } } : {}),
+      ...(filters.venue ? { venue: { contains: filters.venue } } : {}),
+      ...(filters.category ? { category: filters.category } : {}),
+      ...(Object.keys(priceFilter).length > 0
+        ? { ticketPricePaise: priceFilter }
+        : {}),
+    },
+    orderBy: { dateTime: 'asc' },
   });
 }
 

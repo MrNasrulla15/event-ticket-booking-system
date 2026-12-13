@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T09:55:26.691Z`
-- **Vitest Exit Code:** `1`
+- **Generated At (UTC):** `2026-12-13T09:57:37.454Z`
+- **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -9,13 +9,13 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 10 |
-| Failing / Partial Failing Requirements | 1 |
+| Covered & Passing | 11 |
+| Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 6 |
 | Executed Test Cases (Vitest) | 30 |
-| Passed Tests | 28 |
-| Failed Tests | 2 |
+| Passed Tests | 30 |
+| Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -33,7 +33,7 @@
 | AUTH-07 | P0 | Role-Based Access Control (Admin vs Standard User) | Protected admin endpoints return 403 Forbidden for standard USER accounts and permit ADMIN accounts. | Covered & Passing | 1 | 1 | 0 | 0 | No |
 | AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 8 | 8 | 0 | 0 | No |
-| EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Partial (Failing) | 3 | 1 | 2 | 0 | No |
+| EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
@@ -160,17 +160,15 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### EVT-02 — List Upcoming Events & Search/Filter (P1 · Partial (Failing))
+### EVT-02 — List Upcoming Events & Search/Filter (P1 · Covered & Passing)
 
 - **Expected Behavior:** GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route.
 - **Mapped Test Cases (3):**
   - `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search rejects unauthenticated requests to GET /api/events and GET /api/events/search with 401`
   - `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search returns only upcoming events sorted chronologically from GET /api/events`
   - `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search`
-- **Passed Tests (1):** `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search rejects unauthenticated requests to GET /api/events and GET /api/events/search with 401`
-- **Failed Tests (2):** `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search returns only upcoming events sorted chronologically from GET /api/events`; `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search`
-  - Failure detail (`backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search returns only upcoming events sorted chronologically from GET /api/events`): AssertionError: expected 404 to be 200 // Object.is equality
-  - Failure detail (`backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search`): AssertionError: expected 404 to be 200 // Object.is equality
+- **Passed Tests (3):** `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search rejects unauthenticated requests to GET /api/events and GET /api/events/search with 401`; `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search returns only upcoming events sorted chronologically from GET /api/events`; `backend/tests/integration/events.query.test.ts` -> `GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search`
+- **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 

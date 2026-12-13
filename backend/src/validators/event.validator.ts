@@ -44,3 +44,79 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+function emptyToUndefined(value: unknown): unknown {
+  if (typeof value === 'string' && value.trim() === '') {
+    return undefined;
+  }
+  return value;
+}
+
+/**
+ * Validates and normalizes optional query filters for GET /api/events/search.
+ */
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.preprocess(emptyToUndefined, z.string().trim().optional()),
+    venue: z.preprocess(emptyToUndefined, z.string().trim().optional()),
+    category: z.preprocess(
+      (value) => {
+        const cleaned = emptyToUndefined(value);
+        return typeof cleaned === 'string' ? cleaned.toLowerCase() : cleaned;
+      },
+      z
+        .enum(EVENT_CATEGORIES, {
+          errorMap: () => ({
+            message: 'Category must be one of: concert, conference, sports, theatre',
+          }),
+        })
+        .optional()
+    ),
+    startDate: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .date({ invalid_type_error: 'startDate must be a valid date' })
+        .optional()
+    ),
+    endDate: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .date({ invalid_type_error: 'endDate must be a valid date' })
+        .optional()
+    ),
+    minPricePaise: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number({ invalid_type_error: 'minPricePaise must be a number' })
+        .int('minPricePaise must be an integer')
+        .min(0, 'minPricePaise cannot be negative')
+        .optional()
+    ),
+    maxPricePaise: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number({ invalid_type_error: 'maxPricePaise must be a number' })
+        .int('maxPricePaise must be an integer')
+        .min(0, 'maxPricePaise cannot be negative')
+        .optional()
+    ),
+  })
+  .refine(
+    (data) =>
+      data.startDate === undefined ||
+      data.endDate === undefined ||
+      data.startDate <= data.endDate,
+    { message: 'startDate cannot be after endDate', path: ['startDate'] }
+  )
+  .refine(
+    (data) =>
+      data.minPricePaise === undefined ||
+      data.maxPricePaise === undefined ||
+      data.minPricePaise <= data.maxPricePaise,
+    {
+      message: 'minPricePaise cannot exceed maxPricePaise',
+      path: ['minPricePaise'],
+    }
+  );
+
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
