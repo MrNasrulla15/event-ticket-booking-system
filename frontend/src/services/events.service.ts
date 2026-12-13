@@ -50,3 +50,53 @@ export async function searchEvents(
   const data = await apiRequest<EventsResponse>(path);
   return data.events;
 }
+
+export interface EventMutationInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  description?: string;
+  imageUrl?: string;
+  dateTime: string;
+  ticketPricePaise: number;
+  totalSeats: number;
+}
+
+export async function createEventRequest(
+  input: EventMutationInput
+): Promise<EventItem> {
+  const data = await apiRequest<EventResponse>('/api/events', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return data.event;
+}
+
+export async function updateEventRequest(
+  id: string,
+  input: EventMutationInput
+): Promise<EventItem> {
+  const data = await apiRequest<EventResponse>(`/api/events/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return data.event;
+}
+
+export async function addEventSeatsRequest(
+  id: string,
+  seats: number
+): Promise<EventItem> {
+  const data = await apiRequest<EventResponse>(`/api/events/${id}/add-seats`, {
+    method: 'POST',
+    body: JSON.stringify({ seats }),
+  });
+  return data.event;
+}
+
+export async function deleteEventRequest(id: string): Promise<void> {
+  await apiRequest<{ message: string }>(`/api/events/${id}`, {
+    method: 'DELETE',
+  });
+}
