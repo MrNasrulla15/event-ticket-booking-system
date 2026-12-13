@@ -192,7 +192,20 @@
     "requirement": "List Upcoming Events & Search/Filter",
     "expectedBehavior": "GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route.",
     "priority": "P1",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/events.query.test.ts",
+        "fullName": "GET /api/events and GET /api/events/search rejects unauthenticated requests to GET /api/events and GET /api/events/search with 401"
+      },
+      {
+        "file": "backend/tests/integration/events.query.test.ts",
+        "fullName": "GET /api/events and GET /api/events/search returns only upcoming events sorted chronologically from GET /api/events"
+      },
+      {
+        "file": "backend/tests/integration/events.query.test.ts",
+        "fullName": "GET /api/events and GET /api/events/search filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search"
+      }
+    ]
   },
   {
     "id": "EVT-03",
