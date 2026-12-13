@@ -1,6 +1,6 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T10:37:25.459Z`
+- **Generated At (UTC):** `2026-12-13T10:41:05.109Z`
 - **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
@@ -9,12 +9,12 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 14 |
+| Covered & Passing | 15 |
 | Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
-| Missing Coverage | 3 |
-| Executed Test Cases (Vitest) | 44 |
-| Passed Tests | 44 |
+| Missing Coverage | 2 |
+| Executed Test Cases (Vitest) | 46 |
+| Passed Tests | 46 |
 | Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
@@ -37,7 +37,7 @@
 | EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Covered & Passing | 5 | 5 | 0 | 0 | No |
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Covered & Passing | 6 | 6 | 0 | 0 | No |
-| BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
+| BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | BKG-03 | P0 | User Booking History & Historical Price Preservation | GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-04 | P0 | Booking Cancellation (Owner Only, Before Start, Once Only) | POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 
@@ -213,15 +213,16 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### BKG-02 — Concurrent Booking Oversell Prevention (Real SQLite) (P0 · Missing Coverage)
+### BKG-02 — Concurrent Booking Oversell Prevention (Real SQLite) (P0 · Covered & Passing)
 
 - **Expected Behavior:** Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure.
-- **Mapped Test Cases (0):**
-  - _None — Missing Coverage_
-- **Passed Tests (0):** None
+- **Mapped Test Cases (2):**
+  - `backend/tests/integration/bookings.concurrency.test.ts` -> `Booking concurrency safety (real SQLite) prevents overselling when 10 users concurrently book 2 tickets each on a 5-seat event`
+  - `backend/tests/integration/bookings.concurrency.test.ts` -> `Booking concurrency safety (real SQLite) allows only one winner when 6 users concurrently race for the final remaining seat`
+- **Passed Tests (2):** `backend/tests/integration/bookings.concurrency.test.ts` -> `Booking concurrency safety (real SQLite) prevents overselling when 10 users concurrently book 2 tickets each on a 5-seat event`; `backend/tests/integration/bookings.concurrency.test.ts` -> `Booking concurrency safety (real SQLite) allows only one winner when 6 users concurrently race for the final remaining seat`
 - **Failed Tests (0):** None
 - **Unverified Tests (0):** None
-- **Missing Coverage:** Yes — no mapped test cases yet
+- **Missing Coverage:** No
 
 ### BKG-03 — User Booking History & Historical Price Preservation (P0 · Missing Coverage)
 
