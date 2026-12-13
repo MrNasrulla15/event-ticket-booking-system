@@ -29,6 +29,16 @@ const publicUserSelect = {
 } as const;
 
 /**
+ * Finds a public user summary by primary ID.
+ */
+export async function findUserById(id: string): Promise<PublicUser | null> {
+  return prisma.user.findUnique({
+    where: { id },
+    select: publicUserSelect,
+  });
+}
+
+/**
  * Finds a public user summary by unique email address.
  */
 export async function findUserByEmail(email: string): Promise<PublicUser | null> {

@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env';
-import { loginUser, registerUser } from '../services/auth.service';
+import { getCurrentUser, loginUser, registerUser } from '../services/auth.service';
+import { UnauthorizedError } from '../utils/errors';
 import { loginSchema, registerSchema } from '../validators/auth.validator';
 
 const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -43,6 +44,26 @@ export async function loginController(
       maxAge: ACCESS_TOKEN_MAX_AGE_MS,
     });
 
+    res.status(200).json({ user });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Returns the currently authenticated user's profile.
+ */
+export async function meController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required');
+    }
+
+    const user = await getCurrentUser(req.user.id);
     res.status(200).json({ user });
   } catch (error) {
     next(error);

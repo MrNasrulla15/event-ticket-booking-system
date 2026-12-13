@@ -1,6 +1,7 @@
 import {
   createStandardUser,
   findUserByEmail,
+  findUserById,
   findUserForAuthByEmail,
   PublicUser,
 } from '../repositories/user.repository';
@@ -68,4 +69,16 @@ export async function loginUser(input: LoginUserInput): Promise<LoginResult> {
   });
 
   return { user: publicUser, accessToken };
+}
+
+/**
+ * Returns the authenticated user's public profile from persistent storage.
+ */
+export async function getCurrentUser(userId: string): Promise<PublicUser> {
+  const user = await findUserById(userId);
+  if (!user) {
+    throw new UnauthorizedError('Authentication required');
+  }
+
+  return user;
 }
