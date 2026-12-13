@@ -324,6 +324,23 @@
     "requirement": "Booking Cancellation (Owner Only, Before Start, Once Only)",
     "expectedBehavior": "POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/bookings.cancel.test.ts",
+        "fullName": "POST /api/bookings/:id/cancel allows the booking owner to cancel before event start, restores seats once, and preserves history"
+      },
+      {
+        "file": "backend/tests/integration/bookings.cancel.test.ts",
+        "fullName": "POST /api/bookings/:id/cancel forbids cancelling another user booking (even by ADMIN), and rejects 401/404 without altering seats"
+      },
+      {
+        "file": "backend/tests/integration/bookings.cancel.test.ts",
+        "fullName": "POST /api/bookings/:id/cancel rejects cancellation after event start and rejects double cancellation without restoring seats twice"
+      },
+      {
+        "file": "backend/tests/integration/bookings.cancel.test.ts",
+        "fullName": "POST /api/bookings/:id/cancel restores seats exactly once under 5 concurrent cancellation requests on real SQLite"
+      }
+    ]
   }
 ]
