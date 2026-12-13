@@ -7,6 +7,16 @@ import {
   UpdateEventInput,
 } from '../validators/event.validator';
 
+function rethrowIfDuplicateEventCode(error: unknown): never {
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002'
+  ) {
+    throw new ConflictError('Event code already exists');
+  }
+  throw error;
+}
+
 /**
  * Finds an event by its normalized unique eventCode.
  */
@@ -76,13 +86,7 @@ export async function createEvent(input: CreateEventInput): Promise<Event> {
       },
     });
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
-    ) {
-      throw new ConflictError('Event code already exists');
-    }
-    throw error;
+    rethrowIfDuplicateEventCode(error);
   }
 }
 
@@ -126,13 +130,7 @@ export async function updateEventById(
       });
     });
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
-    ) {
-      throw new ConflictError('Event code already exists');
-    }
-    throw error;
+    rethrowIfDuplicateEventCode(error);
   }
 }
 
@@ -161,7 +159,9 @@ export async function addSeatsToEvent(
       if (!existing) {
         throw new NotFoundError('Event not found');
       }
-      throw new ConflictError('Cannot add seats to an event that has already started');
+      throw new ConflictError(
+        'Cannot add seats to an event that has already started'
+      );
     }
 
     return tx.event.findUniqueOrThrow({ where: { id } });
