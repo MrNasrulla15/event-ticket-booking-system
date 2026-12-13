@@ -28,3 +28,12 @@ export class UnauthorizedError extends AppError {
     super(401, message);
   }
 }
+
+/**
+ * Error thrown when an authenticated or origin-checked request is forbidden (HTTP 403).
+ */
+export class ForbiddenError extends AppError {
+  constructor(message: string) {
+    super(403, message);
+  }
+}
