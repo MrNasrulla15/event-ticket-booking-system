@@ -2,25 +2,9 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { createAuthenticatedAgent } from '../helpers/auth.helper';
 
 const prisma = new PrismaClient();
-
-async function createUserAgent(app: ReturnType<typeof createApp>) {
-  const agent = request.agent(app);
-  const credentials = {
-    name: 'Event Explorer',
-    email: 'explorer@example.com',
-    password: 'StrongPassword123!',
-  };
-
-  await agent.post('/api/auth/register').send(credentials);
-  await agent.post('/api/auth/login').send({
-    email: credentials.email,
-    password: credentials.password,
-  });
-
-  return agent;
-}
 
 describe('GET /api/events and GET /api/events/search', () => {
   beforeEach(async () => {
@@ -44,7 +28,12 @@ describe('GET /api/events and GET /api/events/search', () => {
 
   it('returns only upcoming events sorted chronologically from GET /api/events', async () => {
     const app = createApp();
-    const userAgent = await createUserAgent(app);
+    const userAgent = await createAuthenticatedAgent(
+      app,
+      prisma,
+      'USER',
+      'explorer@example.com'
+    );
 
     const now = Date.now();
     const pastDate = new Date(now - 24 * 60 * 60 * 1000);
@@ -97,7 +86,12 @@ describe('GET /api/events and GET /api/events/search', () => {
 
   it('filters upcoming events by name, venue, category, date range, and price range via GET /api/events/search', async () => {
     const app = createApp();
-    const userAgent = await createUserAgent(app);
+    const userAgent = await createAuthenticatedAgent(
+      app,
+      prisma,
+      'USER',
+      'explorer@example.com'
+    );
 
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;

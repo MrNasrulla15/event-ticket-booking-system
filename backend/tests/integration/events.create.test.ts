@@ -1,40 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { PrismaClient, Role } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { createAuthenticatedAgent } from '../helpers/auth.helper';
 
 const prisma = new PrismaClient();
-
-async function createAuthenticatedAgent(
-  app: ReturnType<typeof createApp>,
-  role: Role,
-  email: string
-) {
-  const agent = request.agent(app);
-  const password = 'StrongPassword123!';
-
-  const registerRes = await agent.post('/api/auth/register').send({
-    name: role === 'ADMIN' ? 'Admin User' : 'Standard User',
-    email,
-    password,
-  });
-  expect(registerRes.status).toBe(201);
-
-  if (role === 'ADMIN') {
-    await prisma.user.update({
-      where: { id: registerRes.body.user.id },
-      data: { role: 'ADMIN' },
-    });
-  }
-
-  const loginRes = await agent.post('/api/auth/login').send({
-    email,
-    password,
-  });
-  expect(loginRes.status).toBe(200);
-
-  return agent;
-}
 
 describe('POST /api/events', () => {
   beforeEach(async () => {
@@ -50,6 +20,7 @@ describe('POST /api/events', () => {
     const app = createApp();
     const adminAgent = await createAuthenticatedAgent(
       app,
+      prisma,
       'ADMIN',
       'admin@example.com'
     );
@@ -90,6 +61,7 @@ describe('POST /api/events', () => {
     const app = createApp();
     const userAgent = await createAuthenticatedAgent(
       app,
+      prisma,
       'USER',
       'user@example.com'
     );
@@ -132,6 +104,7 @@ describe('POST /api/events', () => {
     const app = createApp();
     const adminAgent = await createAuthenticatedAgent(
       app,
+      prisma,
       'ADMIN',
       'admin@example.com'
     );
@@ -200,6 +173,7 @@ describe('POST /api/events', () => {
       const app = createApp();
       const adminAgent = await createAuthenticatedAgent(
         app,
+        prisma,
         'ADMIN',
         'admin@example.com'
       );
