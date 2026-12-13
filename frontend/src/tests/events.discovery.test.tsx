@@ -156,4 +156,47 @@ describe('Event Discovery Dashboard & Search', () => {
       'Failed to load events'
     );
   });
+
+  it('uses local start-of-day midnight when filtering by From date', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ user: STANDARD_USER });
+        }
+        if (url.endsWith('/api/events')) {
+          return jsonResponse({ events: [FUTURE_CONCERT] });
+        }
+        if (url.includes('/api/events/search')) {
+          return jsonResponse({ events: [FUTURE_CONCERT] });
+        }
+        return jsonResponse({ message: 'Not found' }, 404);
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText('Midnight Echoes Live Concert')
+    ).toBeInTheDocument();
+
+    const dateInput = screen.getByLabelText(/from date/i);
+    await user.type(dateInput, '2027-06-15');
+    await user.click(screen.getByRole('button', { name: /search events/i }));
+
+    await waitFor(() => {
+      const searchCall = fetchMock.mock.calls.find(([url]) =>
+        String(url).includes('/api/events/search')
+      );
+      expect(searchCall).toBeDefined();
+      const params = new URL(String(searchCall![0])).searchParams;
+      const expectedLocalStart = new Date(2027, 5, 15, 0, 0, 0, 0).toISOString();
+      expect(params.get('startDate')).toBe(expectedLocalStart);
+    });
+  });
 });
