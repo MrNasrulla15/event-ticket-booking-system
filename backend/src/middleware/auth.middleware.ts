@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { ACCESS_TOKEN_COOKIE_NAME } from '../utils/cookies';
 import { UnauthorizedError } from '../utils/errors';
 import { verifyAccessToken } from '../utils/jwt';
 
@@ -10,7 +11,7 @@ export function requireAuth(
   _res: Response,
   next: NextFunction
 ): void {
-  const token = req.cookies?.access_token as string | undefined;
+  const token = req.cookies?.[ACCESS_TOKEN_COOKIE_NAME] as string | undefined;
 
   if (!token) {
     next(new UnauthorizedError('Authentication required'));

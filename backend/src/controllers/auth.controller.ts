@@ -1,10 +1,12 @@
 import { NextFunction, Request, Response } from 'express';
-import { env } from '../config/env';
 import { getCurrentUser, loginUser, registerUser } from '../services/auth.service';
+import {
+  ACCESS_TOKEN_COOKIE_NAME,
+  getAuthCookieClearOptions,
+  getAuthCookieOptions,
+} from '../utils/cookies';
 import { UnauthorizedError } from '../utils/errors';
 import { loginSchema, registerSchema } from '../validators/auth.validator';
-
-const ACCESS_TOKEN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Handles HTTP user registration requests and delegates business logic to auth.service.
@@ -36,14 +38,7 @@ export async function loginController(
     const input = loginSchema.parse(req.body);
     const { user, accessToken } = await loginUser(input);
 
-    res.cookie('access_token', accessToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: ACCESS_TOKEN_MAX_AGE_MS,
-    });
-
+    res.cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken, getAuthCookieOptions());
     res.status(200).json({ user });
   } catch (error) {
     next(error);
@@ -74,12 +69,6 @@ export async function meController(
  * Clears the HttpOnly access_token cookie to log the user out.
  */
 export function logoutController(_req: Request, res: Response): void {
-  res.clearCookie('access_token', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
-    path: '/',
-  });
-
+  res.clearCookie(ACCESS_TOKEN_COOKIE_NAME, getAuthCookieClearOptions());
   res.status(200).json({ message: 'Logged out successfully' });
 }
