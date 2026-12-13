@@ -9,6 +9,7 @@ export const createEventSchema = z.object({
   eventCode: z
     .string({ required_error: 'Event code is required' })
     .trim()
+    .toUpperCase()
     .min(1, 'Event code is required'),
   name: z
     .string({ required_error: 'Event name is required' })

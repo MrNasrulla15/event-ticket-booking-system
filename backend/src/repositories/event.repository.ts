@@ -1,23 +1,45 @@
-import { Event } from '@prisma/client';
+import { Event, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { ConflictError } from '../utils/errors';
 import { CreateEventInput } from '../validators/event.validator';
+
+/**
+ * Finds an event by its normalized unique eventCode.
+ */
+export async function findEventByCode(
+  eventCode: string
+): Promise<Event | null> {
+  return prisma.event.findUnique({
+    where: { eventCode },
+  });
+}
 
 /**
  * Persists a new event in SQLite with availableSeats initialized to totalSeats.
  */
 export async function createEvent(input: CreateEventInput): Promise<Event> {
-  return prisma.event.create({
-    data: {
-      eventCode: input.eventCode,
-      name: input.name,
-      venue: input.venue,
-      category: input.category,
-      description: input.description,
-      imageUrl: input.imageUrl,
-      dateTime: input.dateTime,
-      ticketPricePaise: input.ticketPricePaise,
-      totalSeats: input.totalSeats,
-      availableSeats: input.totalSeats,
-    },
-  });
+  try {
+    return await prisma.event.create({
+      data: {
+        eventCode: input.eventCode,
+        name: input.name,
+        venue: input.venue,
+        category: input.category,
+        description: input.description,
+        imageUrl: input.imageUrl,
+        dateTime: input.dateTime,
+        ticketPricePaise: input.ticketPricePaise,
+        totalSeats: input.totalSeats,
+        availableSeats: input.totalSeats,
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictError('Event code already exists');
+    }
+    throw error;
+  }
 }
