@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T10:52:57.642Z`
-- **Vitest Exit Code:** `1`
+- **Generated At (UTC):** `2026-12-13T10:56:04.068Z`
+- **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -9,13 +9,13 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 16 |
-| Failing / Partial Failing Requirements | 1 |
+| Covered & Passing | 17 |
+| Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 0 |
 | Executed Test Cases (Vitest) | 52 |
-| Passed Tests | 48 |
-| Failed Tests | 4 |
+| Passed Tests | 52 |
+| Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -39,7 +39,7 @@
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Covered & Passing | 6 | 6 | 0 | 0 | No |
 | BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Covered & Passing | 2 | 2 | 0 | 0 | No |
 | BKG-03 | P0 | User Booking History & Historical Price Preservation | GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits. | Covered & Passing | 2 | 2 | 0 | 0 | No |
-| BKG-04 | P0 | Booking Cancellation (Owner Only, Before Start, Once Only) | POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely. | Failing | 4 | 0 | 4 | 0 | No |
+| BKG-04 | P0 | Booking Cancellation (Owner Only, Before Start, Once Only) | POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely. | Covered & Passing | 4 | 4 | 0 | 0 | No |
 
 ## Requirement Details
 
@@ -235,7 +235,7 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### BKG-04 — Booking Cancellation (Owner Only, Before Start, Once Only) (P0 · Failing)
+### BKG-04 — Booking Cancellation (Owner Only, Before Start, Once Only) (P0 · Covered & Passing)
 
 - **Expected Behavior:** POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely.
 - **Mapped Test Cases (4):**
@@ -243,12 +243,8 @@
   - `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel forbids cancelling another user booking (even by ADMIN), and rejects 401/404 without altering seats`
   - `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel rejects cancellation after event start and rejects double cancellation without restoring seats twice`
   - `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel restores seats exactly once under 5 concurrent cancellation requests on real SQLite`
-- **Passed Tests (0):** None
-- **Failed Tests (4):** `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel allows the booking owner to cancel before event start, restores seats once, and preserves history`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel forbids cancelling another user booking (even by ADMIN), and rejects 401/404 without altering seats`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel rejects cancellation after event start and rejects double cancellation without restoring seats twice`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel restores seats exactly once under 5 concurrent cancellation requests on real SQLite`
-  - Failure detail (`backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel allows the booking owner to cancel before event start, restores seats once, and preserves history`): AssertionError: expected 404 to be 200 // Object.is equality
-  - Failure detail (`backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel forbids cancelling another user booking (even by ADMIN), and rejects 401/404 without altering seats`): AssertionError: expected 404 to be 403 // Object.is equality
-  - Failure detail (`backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel rejects cancellation after event start and rejects double cancellation without restoring seats twice`): AssertionError: expected 404 to be 200 // Object.is equality
-  - Failure detail (`backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel restores seats exactly once under 5 concurrent cancellation requests on real SQLite`): AssertionError: expected [] to have a length of 1 but got +0
+- **Passed Tests (4):** `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel allows the booking owner to cancel before event start, restores seats once, and preserves history`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel forbids cancelling another user booking (even by ADMIN), and rejects 401/404 without altering seats`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel rejects cancellation after event start and rejects double cancellation without restoring seats twice`; `backend/tests/integration/bookings.cancel.test.ts` -> `POST /api/bookings/:id/cancel restores seats exactly once under 5 concurrent cancellation requests on real SQLite`
+- **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 

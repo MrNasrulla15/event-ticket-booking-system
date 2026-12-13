@@ -1,6 +1,7 @@
 import { Booking } from '@prisma/client';
 import {
   BookingWithEvent,
+  cancelBookingById,
   createAtomicBooking,
   CreateAtomicBookingInput,
   findBookingsByUserId,
@@ -22,4 +23,14 @@ export async function getMyBookings(
   userId: string
 ): Promise<BookingWithEvent[]> {
   return findBookingsByUserId(userId);
+}
+
+/**
+ * Cancels an eligible booking owned by the authenticated user.
+ */
+export async function cancelUserBooking(
+  bookingId: string,
+  userId: string
+): Promise<Booking> {
+  return cancelBookingById(bookingId, userId);
 }

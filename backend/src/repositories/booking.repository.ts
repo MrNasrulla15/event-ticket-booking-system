@@ -1,6 +1,6 @@
 import { Booking, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ConflictError, NotFoundError } from '../utils/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
 
 const bookingWithEventInclude = {
   event: {
@@ -90,6 +90,62 @@ export async function createAtomicBooking(
         totalPricePaise,
         status: 'CONFIRMED',
       },
+    });
+  });
+}
+
+/**
+ * Atomically cancels a CONFIRMED booking owned by userId before the event starts
+ * and restores its tickets to event.availableSeats exactly once.
+ */
+export async function cancelBookingById(
+  bookingId: string,
+  userId: string
+): Promise<Booking> {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: { select: { dateTime: true } } },
+    });
+
+    if (!existing) {
+      throw new NotFoundError('Booking not found');
+    }
+
+    if (existing.userId !== userId) {
+      throw new ForbiddenError('You are not authorized to cancel this booking');
+    }
+
+    if (existing.event.dateTime <= new Date()) {
+      throw new ConflictError(
+        'Cannot cancel booking after the event has started'
+      );
+    }
+
+    const updated = await tx.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: 'CONFIRMED',
+      },
+      data: {
+        status: 'CANCELLED',
+      },
+    });
+
+    if (updated.count === 0) {
+      throw new ConflictError('Booking is already cancelled');
+    }
+
+    await tx.event.update({
+      where: { id: existing.eventId },
+      data: {
+        availableSeats: { increment: existing.tickets },
+      },
+    });
+
+    return tx.booking.findUniqueOrThrow({
+      where: { id: bookingId },
     });
   });
 }

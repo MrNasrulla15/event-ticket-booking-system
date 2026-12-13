@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { getMyBookingsController } from '../controllers/booking.controller';
+import {
+  cancelBookingController,
+  getMyBookingsController,
+} from '../controllers/booking.controller';
 import { requireAuth } from '../middleware/auth.middleware';
 
 /**
@@ -10,6 +13,7 @@ export function createBookingRouter(): Router {
 
   router.use(requireAuth);
   router.get('/me', getMyBookingsController);
+  router.post('/:id/cancel', cancelBookingController);
 
   return router;
 }
