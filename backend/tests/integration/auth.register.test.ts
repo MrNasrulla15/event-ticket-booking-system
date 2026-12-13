@@ -3,12 +3,13 @@ import request from 'supertest';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { cleanDatabase } from '../helpers/db.helper';
 
 const prisma = new PrismaClient();
 
 describe('POST /api/auth/register', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {

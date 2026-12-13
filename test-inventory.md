@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T10:41:05.109Z`
-- **Vitest Exit Code:** `0`
+- **Generated At (UTC):** `2026-12-13T10:45:40.779Z`
+- **Vitest Exit Code:** `1`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -10,12 +10,12 @@
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
 | Covered & Passing | 15 |
-| Failing / Partial Failing Requirements | 0 |
+| Failing / Partial Failing Requirements | 1 |
 | Unverified / Partial Unverified Requirements | 0 |
-| Missing Coverage | 2 |
-| Executed Test Cases (Vitest) | 46 |
+| Missing Coverage | 1 |
+| Executed Test Cases (Vitest) | 48 |
 | Passed Tests | 46 |
-| Failed Tests | 0 |
+| Failed Tests | 2 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -38,7 +38,7 @@
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Covered & Passing | 6 | 6 | 0 | 0 | No |
 | BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Covered & Passing | 2 | 2 | 0 | 0 | No |
-| BKG-03 | P0 | User Booking History & Historical Price Preservation | GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
+| BKG-03 | P0 | User Booking History & Historical Price Preservation | GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits. | Failing | 2 | 0 | 2 | 0 | No |
 | BKG-04 | P0 | Booking Cancellation (Owner Only, Before Start, Once Only) | POST /api/bookings/:id/cancel enforces owner-only access, rejects started or already-cancelled bookings, restores seats atomically exactly once, and handles concurrent cancel attempts safely. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 
 ## Requirement Details
@@ -224,15 +224,18 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### BKG-03 — User Booking History & Historical Price Preservation (P0 · Missing Coverage)
+### BKG-03 — User Booking History & Historical Price Preservation (P0 · Failing)
 
 - **Expected Behavior:** GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits.
-- **Mapped Test Cases (0):**
-  - _None — Missing Coverage_
+- **Mapped Test Cases (2):**
+  - `backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me returns only the logged-in user bookings (including cancelled) and rejects unauthenticated requests`
+  - `backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me preserves historical unitPricePaise and totalPricePaise after an admin increases the event ticket price`
 - **Passed Tests (0):** None
-- **Failed Tests (0):** None
+- **Failed Tests (2):** `backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me returns only the logged-in user bookings (including cancelled) and rejects unauthenticated requests`; `backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me preserves historical unitPricePaise and totalPricePaise after an admin increases the event ticket price`
+  - Failure detail (`backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me returns only the logged-in user bookings (including cancelled) and rejects unauthenticated requests`): AssertionError: expected 404 to be 401 // Object.is equality
+  - Failure detail (`backend/tests/integration/bookings.history.test.ts` -> `GET /api/bookings/me preserves historical unitPricePaise and totalPricePaise after an admin increases the event ticket price`): AssertionError: expected 404 to be 200 // Object.is equality
 - **Unverified Tests (0):** None
-- **Missing Coverage:** Yes — no mapped test cases yet
+- **Missing Coverage:** No
 
 ### BKG-04 — Booking Cancellation (Owner Only, Before Start, Once Only) (P0 · Missing Coverage)
 

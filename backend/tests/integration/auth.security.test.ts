@@ -2,13 +2,14 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { cleanDatabase } from '../helpers/db.helper';
 
 const prisma = new PrismaClient();
 const TRUSTED_ORIGIN = process.env.FRONTEND_URL ?? 'http://localhost:5173';
 
 describe('CORS and Origin/Referer CSRF protection', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {

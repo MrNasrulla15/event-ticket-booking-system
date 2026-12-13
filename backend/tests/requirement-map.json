@@ -308,7 +308,16 @@
     "requirement": "User Booking History & Historical Price Preservation",
     "expectedBehavior": "GET /api/bookings/me returns only the logged-in user's bookings (including cancelled records) with original unitPricePaise and totalPricePaise unchanged after admin price edits.",
     "priority": "P0",
-    "mappedTests": []
+    "mappedTests": [
+      {
+        "file": "backend/tests/integration/bookings.history.test.ts",
+        "fullName": "GET /api/bookings/me returns only the logged-in user bookings (including cancelled) and rejects unauthenticated requests"
+      },
+      {
+        "file": "backend/tests/integration/bookings.history.test.ts",
+        "fullName": "GET /api/bookings/me preserves historical unitPricePaise and totalPricePaise after an admin increases the event ticket price"
+      }
+    ]
   },
   {
     "id": "BKG-04",

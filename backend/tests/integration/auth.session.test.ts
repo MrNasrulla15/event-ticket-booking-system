@@ -3,12 +3,13 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { cleanDatabase } from '../helpers/db.helper';
 
 const prisma = new PrismaClient();
 
 describe('GET /api/auth/me', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {
@@ -78,7 +79,7 @@ describe('GET /api/auth/me', () => {
 
 describe('POST /api/auth/logout', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   it('clears the access_token cookie with matching options and invalidates subsequent /api/auth/me requests', async () => {

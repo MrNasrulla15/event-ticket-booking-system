@@ -3,12 +3,13 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
+import { cleanDatabase } from '../helpers/db.helper';
 
 const prisma = new PrismaClient();
 
 describe('POST /api/auth/login', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {

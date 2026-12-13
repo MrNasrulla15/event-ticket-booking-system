@@ -2,13 +2,13 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from '../../src/app';
 import { createAuthenticatedAgent } from '../helpers/auth.helper';
+import { cleanDatabase } from '../helpers/db.helper';
 
 const prisma = new PrismaClient();
 
 describe('PUT /api/events/:id and POST /api/events/:id/add-seats', () => {
   beforeEach(async () => {
-    await prisma.event.deleteMany();
-    await prisma.user.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {
