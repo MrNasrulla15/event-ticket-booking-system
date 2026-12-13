@@ -64,4 +64,15 @@ describe('CORS and Origin/Referer CSRF protection', () => {
 
     expect(trustedLogoutRes.status).toBe(200);
   });
+
+  it('sets defensive security headers and disables X-Powered-By', async () => {
+    const app = createApp();
+
+    const response = await request(app).get('/api/auth/me');
+
+    expect(response.headers['x-powered-by']).toBeUndefined();
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['x-frame-options']).toBe('DENY');
+    expect(response.headers['referrer-policy']).toBe('no-referrer');
+  });
 });
