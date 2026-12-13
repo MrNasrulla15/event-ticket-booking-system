@@ -240,6 +240,10 @@
       {
         "file": "backend/tests/integration/events.manage.test.ts",
         "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict"
+      },
+      {
+        "file": "backend/tests/integration/events.manage.test.ts",
+        "fullName": "PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to clear optional description and imageUrl to null on PUT /api/events/:id"
       }
     ]
   },

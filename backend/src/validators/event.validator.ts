@@ -11,6 +11,13 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
+const descriptionSchema = z.string().trim().min(1);
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .url('Image URL must be valid')
+  .refine(isHttpUrl, 'Image URL must use http or https protocol');
+
 /**
  * Validates incoming payloads for admin event creation.
  */
@@ -36,13 +43,8 @@ export const createEventSchema = z.object({
       }),
     })
   ),
-  description: z.string().trim().min(1).optional(),
-  imageUrl: z
-    .string()
-    .trim()
-    .url('Image URL must be valid')
-    .refine(isHttpUrl, 'Image URL must use http or https protocol')
-    .optional(),
+  description: descriptionSchema.optional(),
+  imageUrl: imageUrlSchema.optional(),
   dateTime: z.coerce.date({
     required_error: 'Event date and time is required',
     invalid_type_error: 'Event date and time must be a valid date',
@@ -138,7 +140,10 @@ export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
 /**
  * Validates incoming payloads for updating an existing event.
  */
-export const updateEventSchema = createEventSchema;
+export const updateEventSchema = createEventSchema.extend({
+  description: descriptionSchema.nullable().optional(),
+  imageUrl: imageUrlSchema.nullable().optional(),
+});
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
 /**
