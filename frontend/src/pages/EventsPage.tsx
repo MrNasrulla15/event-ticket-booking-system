@@ -74,8 +74,11 @@ export function EventsPage() {
     };
 
     if (dateQuery) {
-      const start = new Date(`${dateQuery}T00:00:00.000Z`);
-      filters.startDate = start.toISOString();
+      const [year, month, day] = dateQuery.split('-').map(Number);
+      const start = new Date(year, month - 1, day, 0, 0, 0, 0);
+      if (!Number.isNaN(start.getTime())) {
+        filters.startDate = start.toISOString();
+      }
     }
 
     return filters;
