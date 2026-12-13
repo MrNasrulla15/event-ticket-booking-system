@@ -160,6 +160,30 @@
       {
         "file": "backend/tests/integration/events.create.test.ts",
         "fullName": "POST /api/events rejects unauthenticated requests to POST /api/events with 401 Unauthorized"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects duplicate eventCode (including case variations) with 409 Conflict"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects invalid event payload ('negative ticketPricePaise') with 400 Bad Request"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects invalid event payload ('fractional ticketPricePaise') with 400 Bad Request"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects invalid event payload ('zero totalSeats') with 400 Bad Request"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects invalid event payload ('invalid category') with 400 Bad Request"
+      },
+      {
+        "file": "backend/tests/integration/events.create.test.ts",
+        "fullName": "POST /api/events rejects invalid event payload ('invalid dateTime') with 400 Bad Request"
       }
     ]
   },

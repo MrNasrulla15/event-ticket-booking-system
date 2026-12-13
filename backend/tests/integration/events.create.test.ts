@@ -127,4 +127,100 @@ describe('POST /api/events', () => {
     expect(response.status).toBe(401);
     expect(await prisma.event.count()).toBe(0);
   });
+
+  it('rejects duplicate eventCode (including case variations) with 409 Conflict', async () => {
+    const app = createApp();
+    const adminAgent = await createAuthenticatedAgent(
+      app,
+      'ADMIN',
+      'admin@example.com'
+    );
+    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const firstRes = await adminAgent.post('/api/events').send({
+      eventCode: 'EVT-DUP-01',
+      name: 'First Event',
+      venue: 'Venue A',
+      category: 'conference',
+      dateTime: futureDate,
+      ticketPricePaise: 50000,
+      totalSeats: 100,
+    });
+    expect(firstRes.status).toBe(201);
+
+    const exactDupRes = await adminAgent.post('/api/events').send({
+      eventCode: 'EVT-DUP-01',
+      name: 'Second Event',
+      venue: 'Venue B',
+      category: 'conference',
+      dateTime: futureDate,
+      ticketPricePaise: 70000,
+      totalSeats: 50,
+    });
+    expect(exactDupRes.status).toBe(409);
+    expect(exactDupRes.body.message).toMatch(/event code|already/i);
+
+    const caseDupRes = await adminAgent.post('/api/events').send({
+      eventCode: '  evt-dup-01  ',
+      name: 'Third Event',
+      venue: 'Venue C',
+      category: 'conference',
+      dateTime: futureDate,
+      ticketPricePaise: 70000,
+      totalSeats: 50,
+    });
+    expect(caseDupRes.status).toBe(409);
+    expect(await prisma.event.count()).toBe(1);
+  });
+
+  it.each([
+    {
+      label: 'negative ticketPricePaise',
+      overrides: { ticketPricePaise: -100 },
+    },
+    {
+      label: 'fractional ticketPricePaise',
+      overrides: { ticketPricePaise: 99.5 },
+    },
+    {
+      label: 'zero totalSeats',
+      overrides: { totalSeats: 0 },
+    },
+    {
+      label: 'invalid category',
+      overrides: { category: 'comedy' },
+    },
+    {
+      label: 'invalid dateTime',
+      overrides: { dateTime: 'not-a-date' },
+    },
+  ])(
+    'rejects invalid event payload ($label) with 400 Bad Request',
+    async ({ overrides }) => {
+      const app = createApp();
+      const adminAgent = await createAuthenticatedAgent(
+        app,
+        'ADMIN',
+        'admin@example.com'
+      );
+      const futureDate = new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000
+      ).toISOString();
+
+      const response = await adminAgent.post('/api/events').send({
+        eventCode: 'EVT-BAD-01',
+        name: 'Validation Check',
+        venue: 'Test Venue',
+        category: 'sports',
+        dateTime: futureDate,
+        ticketPricePaise: 10000,
+        totalSeats: 20,
+        ...overrides,
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBeTruthy();
+      expect(await prisma.event.count()).toBe(0);
+    }
+  );
 });
