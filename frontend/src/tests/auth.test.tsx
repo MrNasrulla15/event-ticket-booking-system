@@ -133,18 +133,27 @@ describe('Frontend Authentication & Session Flows', () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        jsonResponse({
-          user: {
-            id: 'user-1',
-            name: 'Standard User',
-            email: 'user@example.com',
-            role: 'USER',
-            createdAt: new Date().toISOString(),
-          },
-        })
-      )
-      .mockResolvedValueOnce(jsonResponse({ message: 'Logged out successfully' }));
+      .mockImplementation(async (input) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({
+            user: {
+              id: 'user-1',
+              name: 'Standard User',
+              email: 'user@example.com',
+              role: 'USER',
+              createdAt: new Date().toISOString(),
+            },
+          });
+        }
+        if (url.endsWith('/api/events')) {
+          return jsonResponse({ events: [] });
+        }
+        if (url.endsWith('/api/auth/logout')) {
+          return jsonResponse({ message: 'Logged out successfully' });
+        }
+        return jsonResponse({ message: 'Not found' }, 404);
+      });
 
     render(
       <MemoryRouter initialEntries={['/admin']}>
@@ -169,8 +178,10 @@ describe('Frontend Authentication & Session Flows', () => {
       ).toBeInTheDocument();
     });
 
-    const logoutCall = fetchMock.mock.calls[1];
-    expect(String(logoutCall[0])).toMatch(/\/api\/auth\/logout$/);
-    expect(logoutCall[1]?.credentials).toBe('include');
+    const logoutCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith('/api/auth/logout')
+    );
+    expect(logoutCall).toBeDefined();
+    expect(logoutCall![1]?.credentials).toBe('include');
   });
 });

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import { EventsPage } from './pages/EventsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -26,7 +27,10 @@ export function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <AuthenticatedShell title="Upcoming Events" />
+              <div className="min-h-screen bg-slate-50">
+                <Navbar />
+                <EventsPage />
+              </div>
             </ProtectedRoute>
           }
         />
