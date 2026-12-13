@@ -450,6 +450,10 @@ Each implemented fix was developed only after the relevant test and approval sta
 
 I directed the work, selected implementation approaches, reviewed diffs, requested TDD phases separately, approved commits and pushes, ran local verification, and manually checked the application. AI output was treated as assistance to review, test, and validate, not as independent proof that the project was complete.
 
+### AI Co-author History
+
+AI-assisted commits include an AI co-author trailer wherever that assistance was recorded by the development workflow. Commit `bd2d025` (`feat(auth): implement basic user registration with SQLite persistence`) did involve Antigravity-assisted implementation, but it lacks the co-author trailer. The commit is preserved unchanged, and no history rewrite or retroactive trailer amendment has been performed.
+
 ### Reflection on AI Impact
 
 AI improved my development workflow by helping me organize the assessment requirements, challenge technical assumptions, prepare focused test ideas, inspect large areas of the codebase, and identify repeatable gaps faster. It was most useful as a structured second reviewer: Gemini helped develop and broaden the master prompts, while ChatGPT judged those drafts and helped close gaps before implementation.
