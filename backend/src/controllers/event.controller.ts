@@ -1,12 +1,16 @@
 import { NextFunction, Request, Response } from 'express';
 import {
+  addEventSeats,
   createNewEvent,
   listUpcomingEvents,
   searchUpcomingEvents,
+  updateEvent,
 } from '../services/event.service';
 import {
+  addSeatsSchema,
   createEventSchema,
   searchEventsQuerySchema,
+  updateEventSchema,
 } from '../validators/event.validator';
 
 /**
@@ -56,6 +60,42 @@ export async function searchEventsController(
     const events = await searchUpcomingEvents(filters);
 
     res.status(200).json({ events });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handles PUT /api/events/:id requests from authenticated admin users.
+ */
+export async function updateEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const input = updateEventSchema.parse(req.body);
+    const event = await updateEvent(req.params.id, input);
+
+    res.status(200).json({ event });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handles POST /api/events/:id/add-seats requests from authenticated admin users.
+ */
+export async function addSeatsController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { seats } = addSeatsSchema.parse(req.body);
+    const event = await addEventSeats(req.params.id, seats);
+
+    res.status(200).json({ event });
   } catch (error) {
     next(error);
   }

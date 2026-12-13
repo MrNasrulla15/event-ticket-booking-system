@@ -120,3 +120,21 @@ export const searchEventsQuerySchema = z
   );
 
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
+
+/**
+ * Validates incoming payloads for updating an existing event.
+ */
+export const updateEventSchema = createEventSchema;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+/**
+ * Validates incoming payloads for adding seats to an event.
+ */
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({ required_error: 'Seat count is required' })
+    .int('Seats to add must be a whole number')
+    .min(1, 'Seats to add must be at least 1'),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

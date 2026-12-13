@@ -1,13 +1,16 @@
 import { Event } from '@prisma/client';
 import {
+  addSeatsToEvent,
   createEvent,
   findEventByCode,
   findUpcomingEvents,
+  updateEventById,
 } from '../repositories/event.repository';
 import { ConflictError } from '../utils/errors';
 import {
   CreateEventInput,
   SearchEventsQuery,
+  UpdateEventInput,
 } from '../validators/event.validator';
 
 /**
@@ -36,4 +39,24 @@ export async function searchUpcomingEvents(
   filters: SearchEventsQuery
 ): Promise<Event[]> {
   return findUpcomingEvents(filters);
+}
+
+/**
+ * Updates an existing event while preserving seat reservation invariants.
+ */
+export async function updateEvent(
+  id: string,
+  input: UpdateEventInput
+): Promise<Event> {
+  return updateEventById(id, input);
+}
+
+/**
+ * Adds seats to an upcoming event.
+ */
+export async function addEventSeats(
+  id: string,
+  seats: number
+): Promise<Event> {
+  return addSeatsToEvent(id, seats);
 }

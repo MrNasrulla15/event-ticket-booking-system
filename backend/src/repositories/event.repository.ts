@@ -1,9 +1,10 @@
 import { Event, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
-import { ConflictError } from '../utils/errors';
+import { ConflictError, NotFoundError } from '../utils/errors';
 import {
   CreateEventInput,
   SearchEventsQuery,
+  UpdateEventInput,
 } from '../validators/event.validator';
 
 /**
@@ -83,4 +84,86 @@ export async function createEvent(input: CreateEventInput): Promise<Event> {
     }
     throw error;
   }
+}
+
+/**
+ * Updates an event inside a transaction while preserving reserved seat counts and code uniqueness.
+ */
+export async function updateEventById(
+  id: string,
+  input: UpdateEventInput
+): Promise<Event> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const existing = await tx.event.findUnique({ where: { id } });
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+
+      const reservedSeats = existing.totalSeats - existing.availableSeats;
+      if (input.totalSeats < reservedSeats) {
+        throw new ConflictError(
+          `Cannot reduce total seats below confirmed reserved seats (${reservedSeats})`
+        );
+      }
+
+      const nextAvailableSeats = input.totalSeats - reservedSeats;
+
+      return tx.event.update({
+        where: { id },
+        data: {
+          eventCode: input.eventCode,
+          name: input.name,
+          venue: input.venue,
+          category: input.category,
+          description: input.description,
+          imageUrl: input.imageUrl,
+          dateTime: input.dateTime,
+          ticketPricePaise: input.ticketPricePaise,
+          totalSeats: input.totalSeats,
+          availableSeats: nextAvailableSeats,
+        },
+      });
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictError('Event code already exists');
+    }
+    throw error;
+  }
+}
+
+/**
+ * Atomically adds seats to an upcoming event only if it has not yet started.
+ */
+export async function addSeatsToEvent(
+  id: string,
+  seats: number
+): Promise<Event> {
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const updated = await tx.event.updateMany({
+      where: {
+        id,
+        dateTime: { gt: now },
+      },
+      data: {
+        totalSeats: { increment: seats },
+        availableSeats: { increment: seats },
+      },
+    });
+
+    if (updated.count === 0) {
+      const existing = await tx.event.findUnique({ where: { id } });
+      if (!existing) {
+        throw new NotFoundError('Event not found');
+      }
+      throw new ConflictError('Cannot add seats to an event that has already started');
+    }
+
+    return tx.event.findUniqueOrThrow({ where: { id } });
+  });
 }

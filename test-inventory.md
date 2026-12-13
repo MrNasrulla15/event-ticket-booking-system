@@ -1,7 +1,7 @@
 # Test Inventory Report
 
-- **Generated At (UTC):** `2026-12-13T10:11:47.971Z`
-- **Vitest Exit Code:** `1`
+- **Generated At (UTC):** `2026-12-13T10:14:03.935Z`
+- **Vitest Exit Code:** `0`
 - **Results Source Status:** Valid Vitest JSON report
 
 ## Summary
@@ -9,13 +9,13 @@
 | Metric | Count |
 | :--- | ---: |
 | Total Assessment Requirements | 17 |
-| Covered & Passing | 11 |
-| Failing / Partial Failing Requirements | 1 |
+| Covered & Passing | 12 |
+| Failing / Partial Failing Requirements | 0 |
 | Unverified / Partial Unverified Requirements | 0 |
 | Missing Coverage | 5 |
 | Executed Test Cases (Vitest) | 35 |
-| Passed Tests | 30 |
-| Failed Tests | 5 |
+| Passed Tests | 35 |
+| Failed Tests | 0 |
 | Skipped / Pending / Other | 0 |
 | Unmapped Executed Tests | 0 |
 
@@ -34,7 +34,7 @@
 | AUTH-08 | P1 | CORS & CSRF Origin/Referer Protection | Credentialed CORS is restricted to FRONTEND_URL and state-changing cookie-authenticated requests reject untrusted Origin/Referer headers. | Covered & Passing | 3 | 3 | 0 | 0 | No |
 | EVT-01 | P0 | Create Event (Admin Only, Unique Code, Validations) | POST /api/events creates an event with unique eventCode, integer paise price, and valid seat counts (ADMIN only; 409 on duplicate code, 400 on invalid input, 403 for USER). | Covered & Passing | 8 | 8 | 0 | 0 | No |
 | EVT-02 | P1 | List Upcoming Events & Search/Filter | GET /api/events returns upcoming events; GET /api/events/search filters by name, venue, category, date range, and price range without colliding with :id route. | Covered & Passing | 3 | 3 | 0 | 0 | No |
-| EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Failing | 5 | 0 | 5 | 0 | No |
+| EVT-03 | P0 | Update Event, Add Seats & Historical Price Preservation | PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time. | Covered & Passing | 5 | 5 | 0 | 0 | No |
 | EVT-04 | P1 | Delete Eligible Event (Block If Booking History Exists) | DELETE /api/events/:id deletes events with zero booking history (ADMIN only) and rejects deletion with 409 when booking history exists. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-01 | P0 | Book Tickets (Atomic Seat Decrement & Server Total Paise) | POST /api/events/:id/book validates integer tickets >= 1, rejects past or sold-out events, calculates integer totalPricePaise server-side, stores CONFIRMED record, and leaves seats untouched on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
 | BKG-02 | P0 | Concurrent Booking Oversell Prevention (Real SQLite) | Simultaneous booking attempts against SQLite never oversell available capacity, never make availableSeats negative, and leave zero partial updates on failure. | Missing Coverage | 0 | 0 | 0 | 0 | Yes |
@@ -172,7 +172,7 @@
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
-### EVT-03 — Update Event, Add Seats & Historical Price Preservation (P0 · Failing)
+### EVT-03 — Update Event, Add Seats & Historical Price Preservation (P0 · Covered & Passing)
 
 - **Expected Behavior:** PUT /api/events/:id and POST /api/events/:id/add-seats enforce ADMIN auth, unique eventCode, prevent reducing seats below confirmed reservations, and reject adding seats after start time.
 - **Mapped Test Cases (5):**
@@ -181,13 +181,8 @@
   - `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects updating an event with another event code (409) and enforces ADMIN/404 checks`
   - `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to add seats to an upcoming event and blocks USER or invalid seat counts`
   - `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict`
-- **Passed Tests (0):** None
-- **Failed Tests (5):** `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to update an event and recalculates availableSeats while preserving reserved seats`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects reducing totalSeats below confirmed reserved seats with 409 Conflict`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects updating an event with another event code (409) and enforces ADMIN/404 checks`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to add seats to an upcoming event and blocks USER or invalid seat counts`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict`
-  - Failure detail (`backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to update an event and recalculates availableSeats while preserving reserved seats`): AssertionError: expected 404 to be 200 // Object.is equality
-  - Failure detail (`backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects reducing totalSeats below confirmed reserved seats with 409 Conflict`): AssertionError: expected 404 to be 409 // Object.is equality
-  - Failure detail (`backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects updating an event with another event code (409) and enforces ADMIN/404 checks`): AssertionError: expected 404 to be 409 // Object.is equality
-  - Failure detail (`backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to add seats to an upcoming event and blocks USER or invalid seat counts`): AssertionError: expected 404 to be 403 // Object.is equality
-  - Failure detail (`backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict`): AssertionError: expected 404 to be 409 // Object.is equality
+- **Passed Tests (5):** `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to update an event and recalculates availableSeats while preserving reserved seats`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects reducing totalSeats below confirmed reserved seats with 409 Conflict`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects updating an event with another event code (409) and enforces ADMIN/404 checks`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats allows ADMIN to add seats to an upcoming event and blocks USER or invalid seat counts`; `backend/tests/integration/events.manage.test.ts` -> `PUT /api/events/:id and POST /api/events/:id/add-seats rejects adding seats to an event that has already started with 409 Conflict`
+- **Failed Tests (0):** None
 - **Unverified Tests (0):** None
 - **Missing Coverage:** No
 
